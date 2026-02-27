@@ -1,0 +1,62 @@
+[
+  {
+    "id": "role_admin",
+    "name": "admin",
+    "description": "Administrador con acceso total",
+    "default_permissions": {
+      "noticias": "completo",
+      "autoridades": "completo",
+      "carreras": "completo",
+      "documentos": "completo",
+      "galeria": "completo",
+      "mensajes": "completo",
+      "config": "completo",
+      "usuarios": "completo"
+    }
+  },
+  {
+    "id": "role_editor",
+    "name": "editor",
+    "description": "Editor de contenido general",
+    "default_permissions": {
+      "noticias": "completo",
+      "autoridades": "completo",
+      "carreras": "completo",
+      "documentos": "completo",
+      "galeria": "completo",
+      "mensajes": "solo ver",
+      "config": "solo ver",
+      "usuarios": "nada"
+    }
+  },
+  {
+    "id": "role_moderador",
+    "name": "moderador",
+    "description": "Moderador de mensajes y galería",
+    "default_permissions": {
+      "noticias": "solo ver",
+      "autoridades": "solo ver",
+      "carreras": "solo ver",
+      "documentos": "solo ver",
+      "galeria": "completo",
+      "mensajes": "completo",
+      "config": "solo ver",
+      "usuarios": "nada"
+    }
+  },
+  {
+    "id": "role_viewer",
+    "name": "viewer",
+    "description": "Solo lectura",
+    "default_permissions": {
+      "noticias": "solo ver",
+      "autoridades": "solo ver",
+      "carreras": "solo ver",
+      "documentos": "solo ver",
+      "galeria": "solo ver",
+      "mensajes": "solo ver",
+      "config": "solo ver",
+      "usuarios": "nada"
+    }
+  }
+]

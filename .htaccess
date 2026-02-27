@@ -1,0 +1,30 @@
+Options +FollowSymLinks
+RewriteEngine On
+
+# Rutas de autenticación
+RewriteRule ^api/auth/(.*)$     api/auth/index.php?action=$1   [QSA,L]
+
+# Rutas de configuración
+RewriteRule ^api/config/preinscripcion/?$                      api/config/index.php?action=preinscripcion  [QSA,L]
+RewriteRule ^api/config/claustros/([^/]+)/links/([^/]+)/?$    api/config/index.php?action=claustros&subid=$1&linkid=$2 [QSA,L]
+RewriteRule ^api/config/claustros/([^/]+)/links/?$             api/config/index.php?action=claustros&subid=$1  [QSA,L]
+RewriteRule ^api/config/claustros/([^/]+)/?$                   api/config/index.php?action=claustros&subid=$1  [QSA,L]
+RewriteRule ^api/config/claustros/?$                           api/config/index.php?action=claustros           [QSA,L]
+
+# Usuarios y roles
+RewriteRule ^api/users/roles/([^/]+)/?$       api/users/index.php?action=roles&id=$1  [QSA,L]
+RewriteRule ^api/users/roles/?$               api/users/index.php?action=roles         [QSA,L]
+RewriteRule ^api/users/([^/]+)/permissions/?$ api/users/index.php?id=$1&action=permissions [QSA,L]
+RewriteRule ^api/users/([^/]+)/?$             api/users/index.php?id=$1                [QSA,L]
+RewriteRule ^api/users/?$                     api/users/index.php                      [QSA,L]
+
+# Marcar mensaje como leído
+RewriteRule ^api/mensajes/([^/]+)/leido/?$ api/mensajes/index.php?id=$1&action=leido [QSA,L]
+
+# Alias: /api/documents → /api/documentos
+RewriteRule ^api/documents/([^/]+)/?$         api/documentos/index.php?id=$1           [QSA,L]
+RewriteRule ^api/documents/?$                 api/documentos/index.php                 [QSA,L]
+
+# Recursos genéricos con ID
+RewriteRule ^api/(news|carreras|autoridades|galeria|documentos|mensajes)/([^/]+)/?$ api/$1/index.php?id=$2 [QSA,L]
+RewriteRule ^api/(news|carreras|autoridades|galeria|documentos|mensajes)/?$         api/$1/index.php       [QSA,L]

@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Autoridades - FAEN</title>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <header>
+        <img src="images/faen.jpg" alt="Logo FAEN" class="logo">
+        <h1>Autoridades</h1>
+        <button class="menu-toggle" id="menu-toggle">☰</button>
+        <nav id="navbar-menu">
+            <ul>
+                <li><a href="index.html"><span class="nav-icon">🏠</span> Inicio</a></li>
+                <li><a href="help-guide.html"><span class="nav-icon">❓</span> Guía</a></li>
+                <li><a href="carreras.html"><span class="nav-icon">🎓</span> Carreras</a></li>
+                <li><a href="autoridades.html"><span class="nav-icon">👔</span> Autoridades</a></li>
+                <li><a href="contacto.html"><span class="nav-icon">📞</span> Contacto</a></li>
+                <li class="dropdown">
+                    <a href="#" class="dropdown-toggle">
+                        <span class="nav-icon">📚</span> Claustro
+                        <span class="dropdown-arrow">▼</span>
+                    </a>
+                    <ul class="dropdown-menu" id="claustro-dropdown">
+                        <!-- Se carga dinámicamente con loadClaustrosInDropdown() -->
+                    </ul>
+                </li>
+            </ul>
+        </nav>
+    </header>
+
+    <main class="container">
+        <section class="main-content">
+            <div class="autoridades-container">
+                <h2>Autoridades de la Facultad</h2>
+                <div id="autoridades-list" class="autoridades-grid">
+                    <div class="loading" style="grid-column: 1 / -1; text-align:center; padding:40px; color:#666;">
+                        Cargando autoridades...
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <p>&copy; 2026 Facultad de Administración, Economía y Negocios</p>
+    </footer>
+
+    <script src="js/app.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', async () => {
+            // Cargar claustros en el navbar (igual que el resto de páginas)
+            if (typeof loadClaustrosInDropdown === 'function') {
+                await loadClaustrosInDropdown();
+            }
+
+            // Toggle menú mobile
+            const menuToggle = document.getElementById('menu-toggle');
+            const navbarMenu = document.getElementById('navbar-menu');
+            if (menuToggle && navbarMenu) {
+                menuToggle.addEventListener('click', () => {
+                    navbarMenu.classList.toggle('active');
+                });
+            }
+
+            // Dropdown claustro — toggle con click
+            const dropdownToggle = document.querySelector('.dropdown-toggle');
+            const dropdown = document.querySelector('.dropdown');
+            if (dropdownToggle && dropdown) {
+                dropdownToggle.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    dropdown.classList.toggle('active');
+                });
+                document.addEventListener('click', (e) => {
+                    if (!dropdown.contains(e.target)) {
+                        dropdown.classList.remove('active');
+                    }
+                });
+            }
+
+            // Cargar autoridades
+            try {
+                const res = await fetch('/api/autoridades/index.php');
+                const autoridades = await res.json();
+                const listContainer = document.getElementById('autoridades-list');
+
+                if (!autoridades || autoridades.length === 0) {
+                    listContainer.innerHTML = '<p style="text-align:center;color:#666;grid-column:1/-1;">No hay autoridades registradas.</p>';
+                    return;
+                }
+
+                listContainer.innerHTML = autoridades.map(auth => `
+                    <div class="autoridad-card">
+                        <div class="autoridad-foto">
+                            ${auth.foto
+                                ? `<img src="${auth.foto}" alt="${auth.nombre}">`
+                                : '<div class="autoridad-foto-placeholder">👤</div>'}
+                        </div>
+                        <div class="autoridad-info">
+                            <h3>${auth.nombre}</h3>
+                            <div class="autoridad-cargo">${auth.cargo}</div>
+                            <div class="autoridad-contacto">
+                                ${auth.email    ? `<a href="mailto:${auth.email}">📧 ${auth.email}</a>` : ''}
+                                ${auth.telefono ? `<a href="tel:${auth.telefono}">📱 ${auth.telefono}</a>` : ''}
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+            } catch (error) {
+                document.getElementById('autoridades-list').innerHTML =
+                    `<div style="grid-column:1/-1;color:red;text-align:center;">Error al cargar las autoridades: ${error.message}</div>`;
+            }
+        });
+    </script>
+</body>
+</html>

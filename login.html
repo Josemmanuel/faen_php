@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - FAEN</title>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body class="login-page">
+    <div class="login-container">
+        <div class="login-header">
+            <img src="images/faen.jpg" alt="Logo FAEN">
+            <h1>Panel de Administración</h1>
+            <p>Inicia sesión para continuar</p>
+        </div>
+
+        <div id="error-message" class="error-message"></div>
+        <div id="success-message" class="success-message"></div>
+
+        <form id="login-form">
+            <div class="form-group">
+                <label for="username">Usuario</label>
+                <input type="text" id="username" name="username" placeholder="Ingresa tu usuario" required autocomplete="username">
+            </div>
+            <div class="form-group">
+                <label for="password">Contraseña</label>
+                <input type="password" id="password" name="password" placeholder="Ingresa tu contraseña" required autocomplete="current-password">
+            </div>
+            <button type="submit" id="login-button" class="login-button">Iniciar Sesión</button>
+        </form>
+    </div>
+
+    <script src="js/auth.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            if (isAuthenticated()) {
+                window.location.replace('/admin.html');
+                return;
+            }
+
+            var loginForm   = document.getElementById('login-form');
+            var errorEl     = document.getElementById('error-message');
+            var successEl   = document.getElementById('success-message');
+            var loginButton = document.getElementById('login-button');
+
+            loginForm.addEventListener('submit', async function (e) {
+                e.preventDefault();
+
+                var username = document.getElementById('username').value.trim();
+                var password = document.getElementById('password').value.trim();
+
+                if (!username || !password) {
+                    showError('Por favor completa todos los campos');
+                    return;
+                }
+
+                loginButton.disabled = true;
+                loginButton.innerHTML = '<div class="login-spinner"></div>';
+                errorEl.style.display = 'none';
+                successEl.style.display = 'none';
+
+                try {
+                    await login(username, password);
+                    showSuccess('¡Inicio de sesión exitoso!');
+                    setTimeout(function () {
+                        window.location.replace('/admin.html');
+                    }, 700);
+                } catch (error) {
+                    showError(error.message || 'Credenciales incorrectas');
+                    loginButton.disabled = false;
+                    loginButton.innerHTML = 'Iniciar Sesión';
+                }
+            });
+
+            function showError(msg) {
+                errorEl.textContent = msg;
+                errorEl.style.display = 'block';
+                successEl.style.display = 'none';
+            }
+            function showSuccess(msg) {
+                successEl.textContent = msg;
+                successEl.style.display = 'block';
+                errorEl.style.display = 'none';
+            }
+        });
+    </script>
+</body>
+</html>

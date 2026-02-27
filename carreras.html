@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Carreras - FAEN</title>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <header>
+        <img src="images/faen.jpg" alt="Logo FAEN" class="logo">
+        <h1>Carreras</h1>
+        <button class="menu-toggle" id="menu-toggle">☰</button>
+       <nav id="navbar-menu">
+            <ul>
+                <li><a href="index.html"><span class="nav-icon">🏠</span> Inicio</a></li>
+                <li><a href="help-guide.html"><span class="nav-icon">❓</span> Guía</a></li>
+                <li><a href="carreras.html"><span class="nav-icon">🎓</span> Carreras</a></li>
+                <li><a href="autoridades.html"><span class="nav-icon">👔</span> Autoridades</a></li>
+                <li><a href="contacto.html"><span class="nav-icon">📞</span> Contacto</a></li>
+                <li class="dropdown">
+                    <a href="#" class="dropdown-toggle"><span class="nav-icon">📚</span> Claustro <span class="dropdown-arrow">▼</span></a>
+                    <ul class="dropdown-menu" id="claustro-dropdown">
+                        <!-- Los claustros se cargarán dinámicamente aquí -->
+                    </ul>
+                </li>
+            </ul>
+        </nav>
+    </header>
+
+    <main class="container">
+        <section class="carreras-container">
+            <h2>📚 Programas Académicos</h2>
+            
+            <div id="carreras-grid-container">
+                <!-- Carreras de Grado -->
+                <div id="categoria-grado" style="display: none;">
+                    <h3 style="border-bottom: 2px solid rgba(25, 55, 109, 0.6); padding-bottom: 10px; margin-top: 30px; margin-bottom: 20px; color: #333;">🎓 Carreras de Grado</h3>
+                    <div id="carreras-grado" class="carreras-grid">
+                        <div class="empty-message">
+                            <p>No hay carreras de grado disponibles</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Carreras de Posgrado -->
+                <div id="categoria-posgrado" style="display: none;">
+                    <h3 style="border-bottom: 2px solid rgba(25, 55, 109, 0.6); padding-bottom: 10px; margin-top: 30px; margin-bottom: 20px; color: #333;">📖 Carreras de Posgrado</h3>
+                    <div id="carreras-posgrado" class="carreras-grid">
+                        <div class="empty-message">
+                            <p>No hay carreras de posgrado disponibles</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Cursos o Charlas -->
+                <div id="categoria-cursos" style="display: none;">
+                    <h3 style="border-bottom: 2px solid rgba(25, 55, 109, 0.6); padding-bottom: 10px; margin-top: 30px; margin-bottom: 20px; color: #333;">💡 Cursos o Charlas</h3>
+                    <div id="carreras-cursos" class="carreras-grid">
+                        <div class="empty-message">
+                            <p>No hay cursos o charlas disponibles</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="carreras-loading" class="empty-message" style="grid-column: 1 / -1;">
+                    <div class="empty-message-icon">⏳</div>
+                    <p>Cargando carreras...</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Modal para ver detalle de carrera -->
+        <div id="modal-detalle-carrera" class="modal">
+            <div class="modal-content" style="max-width: 800px; max-height: 90vh; overflow-y: auto;">
+                <div class="modal-header">
+                    <h3 id="detalle-titulo"></h3>
+                    <button class="modal-close" id="modal-detalle-close">&times;</button>
+                </div>
+                <div id="detalle-contenido" class="modal-form">
+                    <!-- Se llena con JavaScript -->
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <p>&copy; 2026 Facultad de Administración, Economía y Negocios</p>
+    </footer>
+
+    <script src="js/app.js"></script>
+    <script>
+        // Cargar carreras cuando se cargue la página
+        document.addEventListener('DOMContentLoaded', () => {
+            loadPublicCarreras();
+            setupDetalleModal();
+        });
+
+        let carrerasData = [];
+
+        async function loadPublicCarreras() {
+            const loadingDiv = document.getElementById('carreras-loading');
+            
+            try {
+                const res = await fetch('/api/carreras/index.php');
+                carrerasData = await res.json();
+                
+                // Agrupar carreras por categoría
+                const categorias = {
+                    grado: [],
+                    posgrado: [],
+                    cursos: []
+                };
+
+                carrerasData.forEach(carrera => {
+                    const cat = carrera.category || 'grado';
+                    if (categorias[cat]) {
+                        categorias[cat].push(carrera);
+                    }
+                });
+
+                // Mostrar u ocultar secciones según si tienen carreras
+                mostrarSeccionCarreras('grado', categorias.grado);
+                mostrarSeccionCarreras('posgrado', categorias.posgrado);
+                mostrarSeccionCarreras('cursos', categorias.cursos);
+
+                // Ocultar el mensaje de carga
+                if (loadingDiv) loadingDiv.style.display = 'none';
+
+                // Si no hay carreras en ninguna categoría, mostrar mensaje
+                if (carrerasData.length === 0) {
+                    const container = document.getElementById('carreras-grid-container');
+                    container.innerHTML = `
+                        <div class="empty-message" style="grid-column: 1 / -1;">
+                            <div class="empty-message-icon">📋</div>
+                            <p>No hay carreras disponibles en este momento</p>
+                        </div>
+                    `;
+                }
+
+            } catch (err) {
+                console.error('Error cargando carreras:', err);
+                const container = document.getElementById('carreras-grid-container');
+                container.innerHTML = `
+                    <div class="empty-message" style="grid-column: 1 / -1;">
+                        <div class="empty-message-icon">⚠️</div>
+                        <p>Error al cargar las carreras</p>
+                    </div>
+                `;
+            }
+        }
+
+        function mostrarSeccionCarreras(categoria, carreras) {
+            const seccionDiv = document.getElementById('categoria-' + categoria);
+            const gridDiv = document.getElementById('carreras-' + categoria);
+            
+            if (!carreras || carreras.length === 0) {
+                seccionDiv.style.display = 'none';
+                return;
+            }
+
+            seccionDiv.style.display = 'block';
+            gridDiv.innerHTML = '';
+
+            carreras.forEach(carrera => {
+                const card = document.createElement('div');
+                card.className = 'carrera-card';
+                
+                const title = escapeHtml(carrera.title || 'Sin título');
+                const code = escapeHtml(carrera.code || '');
+                const description = escapeHtml(carrera.description || '');
+                const duration = carrera.duration || 1;
+
+                // Truncar descripción a 150 caracteres para la tarjeta
+                const descriptionPreview = description.length > 150 
+                    ? description.substring(0, 150) + '...' 
+                    : description;
+
+                card.innerHTML = `
+                    <div class="carrera-header" style="cursor: pointer;">
+                        <h3>${title}</h3>
+                        <span class="carrera-code">${code}</span>
+                    </div>
+                    <div class="carrera-content" style="cursor: pointer;">
+                        <p class="carrera-description">${descriptionPreview}</p>
+                        <div class="carrera-duration">
+                            <span class="carrera-duration-icon">⏱️</span>
+                            <span>${duration} ${duration === 1 ? 'año' : 'años'}</span>
+                        </div>
+                `;
+
+                // Agregar evento para abrir modal
+                card.querySelectorAll('.carrera-header, .carrera-content').forEach(el => {
+                    el.addEventListener('click', () => {
+                        mostrarDetalleCarrera(carrera);
+                    });
+                });
+                
+                gridDiv.appendChild(card);
+            });
+        }
+
+        function setupDetalleModal() {
+            const modalDetalle = document.getElementById('modal-detalle-carrera');
+            const modalClose = document.getElementById('modal-detalle-close');
+
+            if (modalClose) {
+                modalClose.addEventListener('click', () => {
+                    modalDetalle.classList.remove('active');
+                });
+            }
+
+            if (modalDetalle) {
+                modalDetalle.addEventListener('click', (e) => {
+                    if (e.target === modalDetalle) {
+                        modalDetalle.classList.remove('active');
+                    }
+                });
+            }
+        }
+
+        function mostrarDetalleCarrera(carrera) {
+            const modal = document.getElementById('modal-detalle-carrera');
+            const titulo = document.getElementById('detalle-titulo');
+            const contenido = document.getElementById('detalle-contenido');
+
+            titulo.textContent = escapeHtml(carrera.title || 'Sin título');
+
+            let html = '<div style="padding: 20px;">';
+            
+            // Mostrar foto si existe
+            if (carrera.foto) {
+                html += '<div style="text-align: center; margin-bottom: 20px;">';
+                html += '<img src="' + carrera.foto + '" style="max-width: 300px; max-height: 300px; border-radius: 8px;" alt="' + escapeHtml(carrera.title) + '">';
+                html += '</div>';
+            }
+
+            // Código, categoría y duración
+            const categoryMap = {
+                'grado': 'Carrera de Grado',
+                'posgrado': 'Carrera de Posgrado',
+                'cursos': 'Cursos o Charlas'
+            };
+            const categoryName = categoryMap[carrera.category] || carrera.category || 'Carrera de Grado';
+
+            html += '<div style="display: flex; gap: 20px; margin-bottom: 20px; flex-wrap: wrap;">';
+            html += '<div><strong>Código:</strong> <code>' + escapeHtml(carrera.code || '') + '</code></div>';
+            html += '<div><strong>Categoría:</strong> ' + escapeHtml(categoryName) + '</div>';
+            html += '<div><strong>Duración:</strong> ' + (carrera.duration || 1) + ' años</div>';
+            html += '</div>';
+
+            // Descripción completa
+            html += '<div style="margin-bottom: 20px;">';
+            html += '<h4>Descripción</h4>';
+            html += '<p>' + (carrera.fullDescription || carrera.description || '').replace(/\n/g, '<br>') + '</p>';
+            html += '</div>';
+
+            // Botón para descargar documento
+            if (carrera.documento) {
+                html += '<div style="text-align: center; margin-top: 30px; padding-top: 20px; border-top: 1px solid #ddd;">';
+                html += '<a href="' + carrera.documento + '" download="plan-carrera-' + escapeHtml(carrera.code) + '.pdf" class="btn btn-primary" style="display: inline-block; padding: 10px 20px; background: rgba(25, 55, 109, 0.8); color: white; text-decoration: none; border-radius: 4px; cursor: pointer;">';
+                html += '📥 Descargar Plan de Carrera';
+                html += '</a>';
+                html += '</div>';
+            }
+
+            html += '</div>';
+
+            contenido.innerHTML = html;
+            modal.classList.add('active');
+        }
+
+        // Función para escapar HTML y prevenir XSS
+        function escapeHtml(text) {
+            const map = {
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;',
+                "'": '&#039;'
+            };
+            return text.replace(/[&<>"']/g, m => map[m]);
+        }
+    </script>
+</body>
+</html>

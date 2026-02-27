@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin - Documentos - FAEN</title>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+
+<body>
+    <header>
+        <div class="header-content">
+            <h1>📄 Administración de Documentos</h1>
+            <p class="subtitle">Gestiona documentos PDF</p>
+            <button class="menu-toggle-admin" id="menu-toggle-admin">☰</button>
+        </div>
+    </header>
+
+    <main class="dashboard-container">
+        <!-- Sidebar de navegación -->
+        <aside class="dashboard-sidebar">
+            <nav class="dashboard-nav">
+                <a href="admin.html" class="nav-item">
+                    <span class="nav-icon">📋</span>
+                    <span class="nav-text">Noticias</span>
+                </a>
+                <a href="admin.html" class="nav-item">
+                    <span class="nav-icon">🖼️</span>
+                    <span class="nav-text">Galería</span>
+                </a>
+                <a href="admin-documents.html" class="nav-item active">
+                    <span class="nav-icon">📄</span>
+                    <span class="nav-text">Documentos</span>
+                </a>
+                <a href="index.html" class="nav-item">
+                    <span class="nav-icon">🏠</span>
+                    <span class="nav-text">Ver Sitio</span>
+                </a>
+            </nav>
+        </aside>
+
+        <!-- Contenido Principal -->
+        <div class="dashboard-content">
+            <!-- Sección de Documentos -->
+            <section class="dashboard-section active" id="section-documentos">
+                <div class="section-header">
+                    <h2>Gestionar Documentos</h2>
+                    <button id="btn-nuevo-documento" class="btn btn-primary btn-large">
+                        ➕ Nuevo Documento
+                    </button>
+                </div>
+
+                <!-- Modal para crear/editar documento -->
+                <div id="modal-documento" class="modal">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h3 id="modal-titulo">Nuevo Documento</h3>
+                            <button class="modal-close" id="modal-close">&times;</button>
+                        </div>
+                        <form id="documento-form" enctype="multipart/form-data" class="modal-form">
+                            <div class="form-group">
+                                <label for="doc-title">Título *</label>
+                                <input type="text" id="doc-title" placeholder="Ej: Constancia de Inscripción 2025"
+                                    required>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="doc-category">Categoría *</label>
+                                <select id="doc-category" required>
+                                    <option value="">Seleccionar categoría</option>
+                                    <option value="constancias">📜 Constancias</option>
+                                    <option value="notas">📋 Modelo de Notas</option>
+                                    <option value="guias">📖 Guías de Ayuda</option>
+                                    <option value="otros">📁 Otros</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="doc-description">Descripción</label>
+                                <textarea id="doc-description" placeholder="Descripción del documento"
+                                    rows="4"></textarea>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="doc-file">Archivo PDF *</label>
+                                <div class="file-input-wrapper">
+                                    <input type="file" id="doc-file" accept=".pdf" class="file-input" required>
+                                    <label for="doc-file" class="file-label">Seleccionar PDF</label>
+                                    <span id="file-name" class="file-name">Ningún archivo seleccionado</span>
+                                </div>
+                            </div>
+
+                            <div class="form-actions">
+                                <button type="submit" class="btn btn-success">Guardar Documento</button>
+                                <button type="button" id="form-cancel" class="btn btn-secondary">Cancelar</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Tabla de documentos -->
+                <div class="table-wrapper">
+                    <table class="documentos-table">
+                        <thead>
+                            <tr>
+                                <th>Título</th>
+                                <th>Categoría</th>
+                                <th>Descripción</th>
+                                <th>Fecha</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="admin-docs-list">
+                            <tr>
+                                <td colspan="5" class="text-center">Cargando documentos...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <script>
+        const API_BASE = '/api'; // Ruta relativa
+        let allDocuments = [];
+
+        // --- CAMBIO CLAVE: Obtener el token del sistema real ---
+        const token = localStorage.getItem('token');
+
+        window.addEventListener('load', () => {
+            if (!token) {
+                // Si no hay token, redirigir al login principal
+                window.location.href = 'admin.html';
+                return;
+            }
+            loadDocuments();
+        });
+
+        // Modal
+        const modal = document.getElementById('modal-documento');
+        const btnNuevo = document.getElementById('btn-nuevo-documento');
+        const btnClose = document.getElementById('modal-close');
+        const btnCancel = document.getElementById('form-cancel');
+        const form = document.getElementById('documento-form');
+        const fileInput = document.getElementById('doc-file');
+        const fileName = document.getElementById('file-name');
+
+        btnNuevo.addEventListener('click', () => {
+            document.getElementById('modal-titulo').textContent = 'Nuevo Documento';
+            form.reset();
+            fileName.textContent = 'Ningún archivo seleccionado';
+            modal.style.display = 'block';
+        });
+
+        btnClose.addEventListener('click', () => {
+            modal.style.display = 'none';
+        });
+
+        btnCancel.addEventListener('click', () => {
+            modal.style.display = 'none';
+        });
+
+        window.addEventListener('click', (e) => {
+            if (e.target === modal) {
+                modal.style.display = 'none';
+            }
+        });
+
+        fileInput.addEventListener('change', (e) => {
+            fileName.textContent = e.target.files[0]?.name || 'Ningún archivo seleccionado';
+        });
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const formData = new FormData();
+            formData.append('title', document.getElementById('doc-title').value);
+            formData.append('category', document.getElementById('doc-category').value);
+            formData.append('description', document.getElementById('doc-description').value);
+            formData.append('documento', fileInput.files[0]);
+
+            try {
+                const response = await fetch(`${API_BASE}/documents`, {
+                    method: 'POST',
+                    headers: {
+                        // --- CAMBIO CLAVE: Usar Bearer Token ---
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: formData // Recuerda: NO pongas Content-Type manualmente aquí
+                });
+
+                if (response.ok) {
+                    modal.style.display = 'none';
+                    loadDocuments();
+                    form.reset();
+                } else {
+                    alert('Error al guardar: ' + response.statusText);
+                }
+            } catch (err) {
+                alert('Error: ' + err.message);
+            }
+        });
+
+        async function loadDocuments() {
+            try {
+                const response = await fetch(`${API_BASE}/documents`);
+                if (!response.ok) throw new Error('Error al cargar');
+                allDocuments = await response.json();
+                displayDocuments();
+            } catch (err) {
+                console.error('Error:', err);
+                const tbody = document.getElementById('admin-docs-list');
+                if (tbody) tbody.innerHTML = '<tr><td colspan="5">Error de conexión</td></tr>';
+            }
+        }
+        async function loadDocuments() {
+            try {
+                const response = await fetch(`${API_BASE}/documents`);
+                allDocuments = await response.json();
+                displayDocuments();
+            } catch (err) {
+                console.error('Error:', err);
+            }
+        }
+
+        function displayDocuments() {
+            const tbody = document.getElementById('admin-docs-list');
+            if (allDocuments.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" class="text-center">No hay documentos</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = allDocuments.map(doc => `
+                <tr>
+                    <td><strong>${doc.title}</strong></td>
+                    <td><span class="badge">${getCategoryLabel(doc.category)}</span></td>
+                    <td>${doc.description ? doc.description.substring(0, 50) + '...' : '-'}</td>
+                    <td>${new Date(doc.uploadedAt).toLocaleDateString()}</td>
+                    <td>
+                        <a href="${doc.filePath}" target="_blank" class="btn btn-small btn-info">Ver</a>
+                        <button class="btn btn-small btn-danger" onclick="deleteDoc('${doc.id}')">Eliminar</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function getCategoryLabel(cat) {
+            const labels = {
+                constancias: '📜 Constancias',
+                notas: '📋 Modelo de Notas',
+                guias: '📖 Guías de Ayuda',
+                otros: '📁 Otros'
+            };
+            return labels[cat] || cat;
+        }
+
+        async function deleteDoc(id) {
+            if (confirm('¿Eliminar este documento?')) {
+                try {
+                    const response = await fetch(`${API_BASE}/documents/${id}`, {
+                        method: 'DELETE',
+                        headers: {
+                            // --- CAMBIO CLAVE: Usar Bearer Token ---
+                            'Authorization': `Bearer ${token}`
+                        }
+                    });
+                    if (response.ok) {
+                        loadDocuments();
+                    } else {
+                        alert('No tienes permiso para eliminar');
+                    }
+                } catch (err) {
+                    alert('Error: ' + err.message);
+                }
+            }
+        }
+    </script>
+</body>
+
+</html>

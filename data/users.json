@@ -1,42 +1,96 @@
 [
-  {
-    "id": "user_admin",
-    "username": "admin",
-    "email": "admin@faen.edu",
-    "password_hash": "$2y$10$KdKFvaAach60jyfmceFvP.cCiZ5KzBi/CuqQudGa.BTsj3ApmYkam",
-    "role": "admin",
-    "permissions": {
-      "noticias": "completo",
-      "autoridades": "completo",
-      "carreras": "completo",
-      "documentos": "completo",
-      "galeria": "completo",
-      "mensajes": "completo",
-      "config": "completo",
-      "usuarios": "completo"
+    {
+        "id": "user_admin",
+        "username": "admin",
+        "email": "admin@faen.edu",
+        "password_hash": "$2y$10$KdKFvaAach60jyfmceFvP.cCiZ5KzBi\/CuqQudGa.BTsj3ApmYkam",
+        "role": "admin",
+        "permissions": {
+            "noticias": "completo",
+            "autoridades": "completo",
+            "carreras": "completo",
+            "documentos": "completo",
+            "galeria": "completo",
+            "mensajes": "completo",
+            "config": "completo",
+            "usuarios": "completo"
+        },
+        "enabled": true,
+        "created_at": "2024-01-01T00:00:00Z",
+        "updated_at": "2024-01-01T00:00:00Z"
     },
-    "enabled": true,
-    "created_at": "2024-01-01T00:00:00Z",
-    "updated_at": "2024-01-01T00:00:00Z"
-  },
-  {
-    "id": "1772052898822",
-    "username": "jose.benitez",
-    "email": "jose.benitez@faen.unf.edu.ar",
-    "password_hash": "$2b$10$H434UtgYLigGlzOSFFtjWO.YVJfr8cm4icSGnckj6zUHbf1ji4VJm",
-    "role": "admin",
-    "permissions": {
-      "noticias": "completo",
-      "autoridades": "completo",
-      "carreras": "completo",
-      "documentos": "completo",
-      "galeria": "completo",
-      "mensajes": "completo",
-      "config": "completo",
-      "usuarios": "completo"
+    {
+        "id": "1772052898822",
+        "username": "jose.benitez",
+        "email": "jose.benitez@faen.unf.edu.ar",
+        "password_hash": "$2b$10$H434UtgYLigGlzOSFFtjWO.YVJfr8cm4icSGnckj6zUHbf1ji4VJm",
+        "role": "admin",
+        "permissions": {
+            "noticias": "completo",
+            "autoridades": "completo",
+            "carreras": "completo",
+            "documentos": "completo",
+            "galeria": "completo",
+            "mensajes": "completo",
+            "config": "completo",
+            "usuarios": "completo"
+        },
+        "enabled": true,
+        "created_at": "2026-02-25T20:54:58.822Z",
+        "updated_at": "2026-02-25T20:54:58.822Z"
     },
-    "enabled": true,
-    "created_at": "2026-02-25T20:54:58.822Z",
-    "updated_at": "2026-02-25T20:54:58.822Z"
-  }
+    {
+        "id": "user_69a1caae4650c5.06729874",
+        "username": "manuel.benitez",
+        "email": "benitezjosemanuel24@gmail.com",
+        "password_hash": "$2y$10$gahQDWECzx6T1zYRbM2TCO8gU6xPCmPgjLBcQdNhVHlEefsq\/dWYi",
+        "role": "representante",
+        "permissions": {
+            "noticias": "nada",
+            "autoridades": "nada",
+            "carreras": "nada",
+            "documentos": "nada",
+            "galeria": "nada",
+            "mensajes": "nada",
+            "config": "nada",
+            "usuarios": "nada",
+            "estudiantes": "completo",
+            "biblioteca": "completo",
+            "calendario": "completo",
+            "codigos": "completo",
+            "noticias_cefaen": "completo"
+        },
+        "enabled": true,
+        "created_at": "2026-02-27T16:47:42+00:00",
+        "updated_at": "2026-02-27T17:23:04+00:00"
+    },
+    {
+        "id": "est_69a8c72ce40d6547195932",
+        "username": "roberto.gimenez",
+        "nombre": "Jorge Roberto Gimenez",
+        "dni": "45826985",
+        "email": "manolitho199321@gmail.com",
+        "telefono": "3704276352",
+        "carrera": "Contador Publico",
+        "anio": 2,
+        "password_hash": "$2y$10$BihZWavJL6HUquPGTv.MXO51DVz6fNSmgkjMRc4txlmfa8K5bVEMe",
+        "role": "estudiante",
+        "permissions": {
+            "noticias": "nada",
+            "autoridades": "nada",
+            "carreras": "nada",
+            "documentos": "nada",
+            "galeria": "nada",
+            "mensajes": "nada",
+            "config": "nada",
+            "usuarios": "nada",
+            "biblioteca": "nada",
+            "calendario": "nada",
+            "codigos": "nada"
+        },
+        "codigo_usado": "FAEN-K7J7-3585",
+        "enabled": true,
+        "created_at": "2026-03-04T23:58:37+00:00",
+        "updated_at": "2026-03-05T03:47:04+00:00"
+    }
 ]

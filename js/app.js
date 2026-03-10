@@ -13,6 +13,123 @@ let currentMensajeId = null;
 let currentSlide = 0;
 let carouselPhotos = [];
 
+// ===== SISTEMA DE PERMISOS =====
+
+/**
+ * Obtiene el usuario logueado desde localStorage
+ */
+function getCurrentUser() {
+    try {
+        return JSON.parse(localStorage.getItem('faen_auth_user') || 'null');
+    } catch (e) {
+        return null;
+    }
+}
+
+/**
+ * Verifica si el usuario tiene un permiso mínimo sobre un módulo.
+ * Niveles: 'nada' < 'solo ver' < 'completo'
+ * @param {string} modulo  - nombre del módulo (ej: 'biblioteca')
+ * @param {string} nivel   - nivel mínimo requerido ('read' o 'write')
+ */
+function hasPermission(modulo, nivel = 'read') {
+    const user = getCurrentUser();
+    if (!user) return false;
+    if (user.role === 'admin' || user.role === 'superadmin') return true;
+
+    const permisos = user.permissions || {};
+    const perm = permisos[modulo] || 'nada';
+
+    if (perm === 'nada') return false;
+    if (nivel === 'read') return perm === 'solo ver' || perm === 'completo';
+    if (nivel === 'write') return perm === 'completo';
+    return false;
+}
+
+/**
+ * Oculta/muestra ítems del sidebar y secciones según permisos del usuario logueado.
+ * Si el usuario no tiene acceso a la sección activa, redirige a la primera visible.
+ */
+function applyPermissions() {
+    const user = getCurrentUser();
+    if (!user) return;
+
+    const isAdmin = user.role === 'admin' || user.role === 'superadmin';
+
+    // --- Sidebar: ocultar ítems sin permiso ---
+    const navItems = document.querySelectorAll('.nav-item[data-permission-module]');
+    let firstVisible = null;
+
+    navItems.forEach(item => {
+        const modulo = item.dataset.permissionModule;
+        const level  = item.dataset.permissionLevel || 'read';
+        if (isAdmin || hasPermission(modulo, level)) {
+            item.style.display = '';
+            if (!firstVisible) firstVisible = item;
+        } else {
+            item.style.display = 'none';
+        }
+    });
+
+    // --- Secciones: ocultar las no permitidas ---
+    const sections = document.querySelectorAll('.dashboard-section[data-permission-module]');
+    sections.forEach(sec => {
+        const modulo = sec.dataset.permissionModule;
+        const level  = sec.dataset.permissionLevel || 'read';
+        if (!isAdmin && !hasPermission(modulo, level)) {
+            sec.style.display = 'none';
+        } else {
+            sec.style.display = '';
+        }
+    });
+
+    // --- Si la sección activa no es accesible, activar la primera visible ---
+    const activeSection = document.querySelector('.dashboard-section.active');
+    if (activeSection) {
+        const moduloActivo = activeSection.dataset.permissionModule;
+        if (!isAdmin && !hasPermission(moduloActivo, 'read')) {
+            // Desactivar la actual
+            activeSection.classList.remove('active');
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+            // Activar la primera permitida
+            if (firstVisible) {
+                firstVisible.classList.add('active');
+                const sectionId = 'section-' + firstVisible.dataset.section;
+                const sec = document.getElementById(sectionId);
+                if (sec) sec.classList.add('active');
+            }
+        }
+    }
+
+    // --- Botones de escritura: ocultar si solo tiene "solo ver" ---
+    const botonesEscritura = [
+        { id: 'btn-nueva-noticia',    modulo: 'noticias' },
+        { id: 'btn-subir-foto',       modulo: 'galeria' },
+        { id: 'btn-nuevo-documento',  modulo: 'documentos' },
+        { id: 'btn-nueva-carrera',    modulo: 'carreras' },
+        { id: 'btn-nueva-autoridad',  modulo: 'autoridades' },
+        { id: 'btn-nueva-materia',    modulo: 'biblioteca' },
+        { id: 'btn-nuevo-evento',     modulo: 'calendario' },
+        { id: 'btn-nuevo-codigo',         modulo: 'codigos' },
+        { id: 'btn-nueva-noticia-cefaen', modulo: 'noticias_cefaen' },
+        { id: 'btn-export-estudiantes', modulo: 'estudiantes' },
+    ];
+    botonesEscritura.forEach(({ id, modulo }) => {
+        const btn = document.getElementById(id);
+        if (!btn) return;
+        if (!isAdmin && !hasPermission(modulo, 'write')) {
+            btn.style.display = 'none';
+        }
+    });
+
+    // --- Mostrar nombre del usuario en el header si hay un elemento para eso ---
+    const userDisplay = document.getElementById('header-username');
+    if (userDisplay) {
+        userDisplay.textContent = user.username || user.email || '';
+    }
+}
+
+
 // ===== UTILITY FUNCTIONS =====
 function escapeHtml(unsafe) {
     if (unsafe === null || unsafe === undefined) return '';
@@ -165,6 +282,7 @@ async function loadCarousel() {
         }
 
         carouselPhotos = photos; // Guardamos en la variable global
+        carouselContainer.style.display = 'block'; // Mostrar el contenedor
         carouselTrack.innerHTML = '';
         carouselDots.innerHTML = '';
 
@@ -1484,6 +1602,8 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     startSessionTimer();
 
+    // Aplicar permisos según el usuario logueado
+    applyPermissions();
 
     document.addEventListener('click', updateSessionActivity);
     document.addEventListener('keypress', updateSessionActivity);
@@ -1539,6 +1659,20 @@ document.addEventListener('DOMContentLoaded', async () => {
                 loadAdminMensajes();
             } else if (sectionId === 'configuracion') {
                 loadConfigPage();
+            } else if (sectionId === 'biblioteca') {
+                loadAdminBiblioteca();
+            } else if (sectionId === 'calendario') {
+                loadAdminCalendario();
+            } else if (sectionId === 'codigos') {
+                loadAdminCodigos();
+            } else if (sectionId === 'cefaen') {
+                loadAdminCefaen();
+                loadRedesConfigAdmin();
+            } else if (sectionId === 'estudiantes') {
+                loadAdminEstudiantes();
+                // Ocultar badge al ver la sección
+                const badge = document.getElementById('badge-nuevos-estudiantes');
+                if (badge) badge.style.display = 'none';
             }
         });
     });
@@ -2485,3 +2619,1175 @@ window.eliminarDocumento = async function (id) {
         console.error('Error:', error);
     }
 };
+
+// ===================================================================
+//  MÓDULO: BIBLIOTECA VIRTUAL
+// ===================================================================
+
+let editingMateriaId = null;
+
+const TIPO_ICONOS = {
+    pdf: '📄', doc: '📝', imagen: '🖼️', otro: '📎'
+};
+
+async function loadAdminBiblioteca() {
+    const lista = document.getElementById('biblioteca-lista');
+    if (!lista) return;
+
+    lista.innerHTML = '<p class="text-center">Cargando...</p>';
+
+    const carreraFiltro = document.getElementById('bib-filtro-carrera')?.value || '';
+    const anioFiltro    = document.getElementById('bib-filtro-anio')?.value    || '';
+
+    try {
+        let url = '/api/biblioteca';
+        const params = new URLSearchParams({ action: 'materias' });
+        if (carreraFiltro) params.append('carrera', carreraFiltro);
+        if (anioFiltro)    params.append('anio', anioFiltro);
+        url += '?' + params.toString();
+
+        const res  = await fetch(url, { headers: getAuthHeaders() });
+        const data = await res.json();
+
+        // Actualizar datalist de carreras
+        await refreshCarrerasDatalist();
+
+        if (!data.length) {
+            lista.innerHTML = '<p class="text-center">No hay materias cargadas aún.</p>';
+            return;
+        }
+
+        // Agrupar por carrera y año
+        const grupos = {};
+        data.forEach(m => {
+            const key = `${m.carrera}||${m.anio}`;
+            if (!grupos[key]) grupos[key] = { carrera: m.carrera, anio: m.anio, materias: [] };
+            grupos[key].materias.push(m);
+        });
+
+        lista.innerHTML = '';
+        Object.values(grupos)
+            .sort((a, b) => a.carrera.localeCompare(b.carrera) || a.anio - b.anio)
+            .forEach(grupo => {
+                const grupoDiv = document.createElement('div');
+                grupoDiv.className = 'bib-grupo';
+                grupoDiv.innerHTML = `
+                    <h3 class="bib-grupo-titulo">
+                        🎓 ${escapeHtml(grupo.carrera)} — ${grupo.anio}° Año
+                    </h3>
+                `;
+
+                grupo.materias.forEach(m => {
+                    const canWrite = hasPermission('biblioteca', 'write');
+                    const materiaDiv = document.createElement('div');
+                    materiaDiv.className = 'bib-materia';
+                    materiaDiv.innerHTML = `
+                        <div class="bib-materia-header">
+                            <span class="bib-materia-nombre">📖 ${escapeHtml(m.materia)}</span>
+                            <div class="bib-materia-acciones">
+                                ${canWrite ? `
+                                <button class="btn-sm" style="background:#6366f1;color:#fff;border:none;" onclick="showSubirArchivoForm('${m.id}')">📎 Agregar</button>
+                                <button class="btn-sm" style="background:#3b82f6;color:#fff;border:none;" onclick="editMateria('${m.id}')">✏️ Editar</button>
+                                <button class="btn-sm" style="background:#ef4444;color:#fff;border:none;" onclick="deleteMateria('${m.id}')">🗑️ Eliminar</button>
+                                ` : ''}
+                            </div>
+                        </div>
+                        <div class="bib-archivos" id="archivos-${m.id}">
+                            ${m.archivos && m.archivos.length
+                                ? m.archivos.map(a => `
+                                    <div class="bib-archivo">
+                                        <a href="/${a.url}" target="_blank" class="bib-archivo-link">
+                                            ${TIPO_ICONOS[a.tipo] || '📎'} ${escapeHtml(a.titulo)}
+                                        </a>
+                                        <span class="bib-archivo-fecha">${new Date(a.fecha).toLocaleDateString('es-AR')}</span>
+                                        ${canWrite ? `<button class="btn-sm" style="background:#ef4444;color:#fff;border:none;" onclick="deleteArchivoBiblioteca('${m.id}', '${a.id}')">✕</button>` : ''}
+                                    </div>
+                                `).join('')
+                                : '<span class="bib-sin-archivos">Sin archivos aún</span>'
+                            }
+                        </div>
+                        <div id="subir-form-${m.id}" style="display:none;" class="bib-subir-form">
+                            <input type="text" id="titulo-archivo-${m.id}" class="form-control" placeholder="Título del archivo" style="margin-bottom:.5rem;">
+                            <input type="file" id="file-archivo-${m.id}" class="form-control" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png">
+                            <div style="display:flex;gap:.5rem;margin-top:.5rem;">
+                                <button class="btn-sm btn-primary" onclick="subirArchivoBiblioteca('${m.id}')">Subir</button>
+                                <button class="btn-sm btn-secondary" onclick="document.getElementById('subir-form-${m.id}').style.display='none'">Cancelar</button>
+                            </div>
+                        </div>
+                    `;
+                    grupoDiv.appendChild(materiaDiv);
+                });
+
+                lista.appendChild(grupoDiv);
+            });
+
+    } catch (err) {
+        console.error('Error cargando biblioteca:', err);
+        lista.innerHTML = '<p class="text-center">Error al cargar la biblioteca.</p>';
+    }
+}
+
+async function refreshCarrerasDatalist() {
+    try {
+        const res = await fetch('/api/biblioteca?action=carreras', { headers: getAuthHeaders() });
+        const carreras = await res.json();
+
+        // datalist para el formulario
+        const dl = document.getElementById('lista-carreras');
+        if (dl) {
+            dl.innerHTML = carreras.map(c => `<option value="${escapeHtml(c)}">`).join('');
+        }
+
+        // select filtro
+        const sel = document.getElementById('bib-filtro-carrera');
+        if (sel) {
+            const current = sel.value;
+            sel.innerHTML = '<option value="">Todas las carreras</option>' +
+                carreras.map(c => `<option value="${escapeHtml(c)}" ${c === current ? 'selected' : ''}>${escapeHtml(c)}</option>`).join('');
+        }
+    } catch (e) { /* silencioso */ }
+}
+
+function showSubirArchivoForm(materiaId) {
+    document.querySelectorAll('.bib-subir-form').forEach(f => f.style.display = 'none');
+    const form = document.getElementById(`subir-form-${materiaId}`);
+    if (form) form.style.display = 'block';
+}
+
+async function subirArchivoBiblioteca(materiaId) {
+    const titulo  = document.querySelector(`[id="titulo-archivo-${materiaId}"]`)?.value?.trim();
+    const fileEl  = document.querySelector(`[id="file-archivo-${materiaId}"]`);
+    const file    = fileEl?.files?.[0];
+
+    if (!titulo) { alert('El título es obligatorio'); return; }
+    if (!file)   { alert('Seleccioná un archivo'); return; }
+
+    const fd = new FormData();
+    fd.append('titulo', titulo);
+    fd.append('archivo', file);
+
+    try {
+        const token = localStorage.getItem('faen_auth_token');
+        const res = await fetch(`/api/biblioteca/${materiaId}/archivos`, {
+            method: 'POST',
+            headers: { 'Authorization': token ? `Bearer ${token}` : '' },
+            body: fd
+        });
+        if (!res.ok) {
+            const err = await res.json();
+            alert(err.message || 'Error al subir archivo');
+            return;
+        }
+        await loadAdminBiblioteca();
+    } catch (err) {
+        console.error(err);
+        alert('Error al subir el archivo');
+    }
+}
+
+async function deleteArchivoBiblioteca(materiaId, archivoId) {
+    if (!confirm('¿Eliminar este archivo?')) return;
+    try {
+        const res = await fetch(`/api/biblioteca/${materiaId}/archivos/${archivoId}`, {
+            method: 'DELETE',
+            headers: getAuthHeaders()
+        });
+        if (res.ok) await loadAdminBiblioteca();
+        else alert('Error al eliminar el archivo');
+    } catch (err) {
+        console.error(err);
+    }
+}
+
+async function deleteMateria(id) {
+    if (!confirm('¿Eliminar esta materia y todos sus archivos?')) return;
+    try {
+        const res = await fetch(`/api/biblioteca/${id}`, {
+            method: 'DELETE',
+            headers: getAuthHeaders()
+        });
+        if (res.ok) await loadAdminBiblioteca();
+        else alert('Error al eliminar');
+    } catch (err) { console.error(err); }
+}
+
+async function editMateria(id) {
+    try {
+        const res  = await fetch(`/api/biblioteca/${id}`, { headers: getAuthHeaders() });
+        const data = await res.json();
+        editingMateriaId = id;
+        document.getElementById('materia-carrera').value = data.carrera || '';
+        document.getElementById('materia-anio').value    = data.anio    || '';
+        document.getElementById('materia-nombre').value  = data.materia || '';
+        document.getElementById('materia-form-title').textContent = 'Editar Materia';
+        document.getElementById('materia-form-submit').textContent = 'Actualizar';
+        document.getElementById('materia-form-container').style.display = 'block';
+    } catch (err) { console.error(err); }
+}
+
+// Listeners del formulario de Biblioteca
+document.addEventListener('DOMContentLoaded', () => {
+    const btnNuevaMateria = document.getElementById('btn-nueva-materia');
+    if (btnNuevaMateria) {
+        btnNuevaMateria.addEventListener('click', () => {
+            editingMateriaId = null;
+            document.getElementById('materia-form').reset();
+            document.getElementById('materia-form-title').textContent = 'Nueva Materia';
+            document.getElementById('materia-form-submit').textContent = 'Guardar';
+            document.getElementById('materia-form-container').style.display = 'block';
+        });
+    }
+
+    const cancelMateria = document.getElementById('materia-form-cancel');
+    if (cancelMateria) {
+        cancelMateria.addEventListener('click', () => {
+            document.getElementById('materia-form-container').style.display = 'none';
+            editingMateriaId = null;
+        });
+    }
+
+    const materiaForm = document.getElementById('materia-form');
+    if (materiaForm) {
+        materiaForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const body = {
+                carrera: document.getElementById('materia-carrera').value.trim(),
+                anio:    parseInt(document.getElementById('materia-anio').value),
+                materia: document.getElementById('materia-nombre').value.trim(),
+            };
+            if (!body.carrera || !body.anio || !body.materia) {
+                alert('Todos los campos son obligatorios');
+                return;
+            }
+            try {
+                const url    = editingMateriaId ? `/api/biblioteca/${editingMateriaId}` : '/api/biblioteca';
+                const method = editingMateriaId ? 'PUT' : 'POST';
+                const res = await fetch(url, {
+                    method,
+                    headers: getAuthHeaders(),
+                    body: JSON.stringify(body)
+                });
+                if (!res.ok) {
+                    const err = await res.json();
+                    alert(err.message || 'Error al guardar');
+                    return;
+                }
+                document.getElementById('materia-form-container').style.display = 'none';
+                editingMateriaId = null;
+                await loadAdminBiblioteca();
+            } catch (err) {
+                console.error(err);
+                alert('Error de red');
+            }
+        });
+    }
+
+    // Filtros de biblioteca
+    ['bib-filtro-carrera', 'bib-filtro-anio'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.addEventListener('change', loadAdminBiblioteca);
+    });
+});
+
+
+// ===================================================================
+//  MÓDULO: CALENDARIO ACADÉMICO
+// ===================================================================
+
+let editingEventoId = null;
+
+const TIPO_COLORES = {
+    clase:          '#4CAF50',
+    parcial:        '#FF9800',
+    final:          '#F44336',
+    mesa:           '#9C27B0',
+    pase:           '#00BCD4',
+    feriado:        '#607D8B',
+    administrativo: '#3F51B5',
+    otro:           '#9E9E9E'
+};
+
+const TIPO_LABELS = {
+    clase: 'Clases', parcial: 'Parcial', final: 'Final',
+    mesa: 'Mesa de Examen', pase: 'Pases', feriado: 'Feriado',
+    administrativo: 'Administrativo', otro: 'Otro'
+};
+
+async function loadAdminCalendario() {
+    const tbody = document.getElementById('calendario-lista');
+    if (!tbody) return;
+
+    tbody.innerHTML = '<tr><td colspan="6" class="text-center">Cargando...</td></tr>';
+
+    const mes  = document.getElementById('cal-filtro-mes')?.value  || '';
+    const tipo = document.getElementById('cal-filtro-tipo')?.value || '';
+
+    try {
+        let url = '/api/calendario';
+        const params = new URLSearchParams();
+        if (mes)  params.append('mes', mes);
+        if (tipo) params.append('tipo', tipo);
+        if ([...params].length) url += '?' + params.toString();
+
+        const res    = await fetch(url);
+        let eventos  = await res.json();
+
+        // Filtro tipo en frontend si vino junto con mes
+        if (tipo) eventos = eventos.filter(e => e.tipo === tipo);
+
+        if (!eventos.length) {
+            tbody.innerHTML = '<tr><td colspan="6" class="text-center">No hay eventos para este período.</td></tr>';
+            return;
+        }
+
+        const canWrite = hasPermission('calendario', 'write');
+        tbody.innerHTML = '';
+        eventos.forEach(e => {
+            const color   = TIPO_COLORES[e.tipo] || '#9E9E9E';
+            const label   = TIPO_LABELS[e.tipo]  || e.tipo;
+            const fechaFin = e.fecha_fin ? ` → ${formatFecha(e.fecha_fin)}` : '';
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td><span class="badge-tipo" style="background:${color}">${label}</span></td>
+                <td><strong>${escapeHtml(e.titulo)}</strong>${e.descripcion ? `<br><small>${escapeHtml(e.descripcion)}</small>` : ''}</td>
+                <td>${formatFecha(e.fecha_inicio)}</td>
+                <td>${e.fecha_fin ? formatFecha(e.fecha_fin) : '—'}</td>
+                <td>${e.carrera ? escapeHtml(e.carrera) : '<em>Todas</em>'}</td>
+                <td>
+                    ${canWrite ? `
+                    <div class="tabla-acciones">
+                        <button class="btn-sm" style="background:#3b82f6;color:#fff;border:none;" onclick="editEvento('${e.id}')">✏️ Editar</button>
+                        <button class="btn-sm" style="background:#ef4444;color:#fff;border:none;" onclick="deleteEvento('${e.id}')">🗑️ Eliminar</button>
+                    </div>` : ''}
+                </td>
+            `;
+            tbody.appendChild(tr);
+        });
+
+    } catch (err) {
+        console.error('Error cargando calendario:', err);
+        tbody.innerHTML = '<tr><td colspan="6" class="text-center">Error al cargar.</td></tr>';
+    }
+}
+
+function formatFecha(iso) {
+    if (!iso) return '';
+    const [y, m, d] = iso.split('-');
+    return `${d}/${m}/${y}`;
+}
+
+async function editEvento(id) {
+    try {
+        const res  = await fetch(`/api/calendario/${id}`);
+        const data = await res.json();
+        editingEventoId = id;
+        document.getElementById('evento-titulo').value       = data.titulo       || '';
+        document.getElementById('evento-tipo').value         = data.tipo         || 'otro';
+        document.getElementById('evento-carrera').value      = data.carrera      || '';
+        document.getElementById('evento-fecha-inicio').value = data.fecha_inicio || '';
+        document.getElementById('evento-fecha-fin').value    = data.fecha_fin    || '';
+        document.getElementById('evento-descripcion').value  = data.descripcion  || '';
+        document.getElementById('evento-form-title').textContent    = 'Editar Evento';
+        document.getElementById('evento-form-submit').textContent   = 'Actualizar';
+        document.getElementById('evento-form-container').style.display = 'block';
+    } catch (err) { console.error(err); }
+}
+
+async function deleteEvento(id) {
+    if (!confirm('¿Eliminar este evento del calendario?')) return;
+    try {
+        const res = await fetch(`/api/calendario/${id}`, {
+            method: 'DELETE',
+            headers: getAuthHeaders()
+        });
+        if (res.ok) await loadAdminCalendario();
+        else alert('Error al eliminar');
+    } catch (err) { console.error(err); }
+}
+
+// Listeners del formulario de Calendario
+document.addEventListener('DOMContentLoaded', () => {
+    const btnNuevoEvento = document.getElementById('btn-nuevo-evento');
+    if (btnNuevoEvento) {
+        btnNuevoEvento.addEventListener('click', () => {
+            editingEventoId = null;
+            document.getElementById('evento-form').reset();
+            document.getElementById('evento-form-title').textContent  = 'Nuevo Evento';
+            document.getElementById('evento-form-submit').textContent = 'Guardar';
+            document.getElementById('evento-form-container').style.display = 'block';
+        });
+    }
+
+    const cancelEvento = document.getElementById('evento-form-cancel');
+    if (cancelEvento) {
+        cancelEvento.addEventListener('click', () => {
+            document.getElementById('evento-form-container').style.display = 'none';
+            editingEventoId = null;
+        });
+    }
+
+    const eventoForm = document.getElementById('evento-form');
+    if (eventoForm) {
+        eventoForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const body = {
+                titulo:       document.getElementById('evento-titulo').value.trim(),
+                tipo:         document.getElementById('evento-tipo').value,
+                carrera:      document.getElementById('evento-carrera').value.trim() || null,
+                fecha_inicio: document.getElementById('evento-fecha-inicio').value,
+                fecha_fin:    document.getElementById('evento-fecha-fin').value || null,
+                descripcion:  document.getElementById('evento-descripcion').value.trim(),
+                todo_dia:     true,
+            };
+            if (!body.titulo || !body.fecha_inicio) {
+                alert('Título y fecha de inicio son obligatorios');
+                return;
+            }
+            try {
+                const url    = editingEventoId ? `/api/calendario/${editingEventoId}` : '/api/calendario';
+                const method = editingEventoId ? 'PUT' : 'POST';
+                const res = await fetch(url, {
+                    method,
+                    headers: getAuthHeaders(),
+                    body: JSON.stringify(body)
+                });
+                if (!res.ok) {
+                    const err = await res.json();
+                    alert(err.message || 'Error al guardar');
+                    return;
+                }
+                document.getElementById('evento-form-container').style.display = 'none';
+                editingEventoId = null;
+                await loadAdminCalendario();
+            } catch (err) {
+                console.error(err);
+                alert('Error de red');
+            }
+        });
+    }
+
+    // Filtros de calendario
+    ['cal-filtro-mes', 'cal-filtro-tipo'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.addEventListener('change', loadAdminCalendario);
+    });
+});
+
+
+// ===================================================================
+//  MÓDULO: CÓDIGOS DE ACCESO
+// ===================================================================
+
+let editingCodigoId = null;
+
+async function loadAdminCodigos() {
+    const tbody = document.getElementById('codigos-lista');
+    if (!tbody) return;
+
+    tbody.innerHTML = '<tr><td colspan="6" class="text-center">Cargando...</td></tr>';
+
+    try {
+        const res    = await fetch('/api/codigos', { headers: getAuthHeaders() });
+        const codigos = await res.json();
+
+        if (!codigos.length) {
+            tbody.innerHTML = '<tr><td colspan="6" class="text-center">No hay códigos creados aún.</td></tr>';
+            return;
+        }
+
+        const canWrite = hasPermission('codigos', 'write');
+        tbody.innerHTML = '';
+
+        codigos.forEach(c => {
+            const activo     = c.activo !== false;
+            const vencido    = c.fecha_expiracion && c.fecha_expiracion < new Date().toISOString().split('T')[0];
+            const agotado    = c.usos_maximos !== null && c.usos_actuales >= c.usos_maximos;
+            const usos       = c.usos_maximos !== null ? `${c.usos_actuales} / ${c.usos_maximos}` : `${c.usos_actuales} / ∞`;
+            const venc       = c.fecha_expiracion ? formatFecha(c.fecha_expiracion) : '—';
+
+            let estadoBadge;
+            if (!activo)       estadoBadge = '<span class="badge-tipo" style="background:#9E9E9E">Inactivo</span>';
+            else if (vencido)  estadoBadge = '<span class="badge-tipo" style="background:#F44336">Vencido</span>';
+            else if (agotado)  estadoBadge = '<span class="badge-tipo" style="background:#FF9800">Agotado</span>';
+            else               estadoBadge = '<span class="badge-tipo" style="background:#4CAF50">Activo</span>';
+
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td><strong>${escapeHtml(c.nombre)}</strong></td>
+                <td>
+                    <span class="codigo-hidden-wrap">
+                        <span class="codigo-mask" data-code="${escapeHtml(c.codigo)}">••••••••</span>
+                        <button class="btn-reveal" title="Ver código" onclick="toggleCodigo(this)">👁</button>
+                    </span>
+                </td>
+                <td>${estadoBadge}</td>
+                <td>${usos}</td>
+                <td>${venc}</td>
+                <td>
+                    ${canWrite ? `<div class="tabla-acciones">
+                        <button class="btn-sm" style="background:${activo ? '#f59e0b' : '#10b981'};color:#fff;border:none;"
+                            onclick="toggleCodigo('${c.id}', ${activo})">
+                            ${activo ? '⏸ Pausar' : '▶ Activar'}
+                        </button>
+                        <button class="btn-sm" style="background:#3b82f6;color:#fff;border:none;" onclick="editCodigo('${c.id}')">✏️ Editar</button>
+                        <button class="btn-sm" style="background:#ef4444;color:#fff;border:none;" onclick="deleteCodigo('${c.id}')">🗑️ Eliminar</button>
+                    </div>` : ''}
+                </td>
+            `;
+            tbody.appendChild(tr);
+        });
+
+    } catch (err) {
+        console.error('Error cargando códigos:', err);
+        tbody.innerHTML = '<tr><td colspan="6" class="text-center">Error al cargar.</td></tr>';
+    }
+}
+
+async function toggleCodigo(id, estadoActual) {
+    try {
+        const res = await fetch(`/api/codigos/${id}`, {
+            method: 'PUT',
+            headers: getAuthHeaders(),
+            body: JSON.stringify({ activo: !estadoActual })
+        });
+        if (res.ok) await loadAdminCodigos();
+        else alert('Error al cambiar el estado');
+    } catch (err) { console.error(err); }
+}
+
+async function editCodigo(id) {
+    try {
+        const res  = await fetch(`/api/codigos/${id}`, { headers: getAuthHeaders() });
+        const data = await res.json();
+        editingCodigoId = id;
+        document.getElementById('codigo-nombre').value     = data.nombre            || '';
+        document.getElementById('codigo-valor').value      = data.codigo            || '';
+        document.getElementById('codigo-usos').value       = data.usos_maximos      ?? '';
+        document.getElementById('codigo-expiracion').value = data.fecha_expiracion  || '';
+        document.getElementById('codigo-valor').disabled   = true; // no editar código ya emitido
+        document.getElementById('modal-codigo-title').textContent  = 'Editar Código';
+        document.getElementById('codigo-form-submit').textContent  = 'Actualizar';
+        document.getElementById('modal-codigo').style.display = 'flex';
+        document.body.style.overflow = 'hidden';
+    } catch (err) { console.error(err); }
+}
+
+async function deleteCodigo(id) {
+    if (!confirm('¿Eliminar este código? Los estudiantes que ya se registraron con él no serán afectados.')) return;
+    try {
+        const res = await fetch(`/api/codigos/${id}`, {
+            method: 'DELETE',
+            headers: getAuthHeaders()
+        });
+        if (res.ok) await loadAdminCodigos();
+        else alert('Error al eliminar');
+    } catch (err) { console.error(err); }
+}
+
+// ── Helpers del modal de códigos ────────────────────────────────
+function generarCodigoAleatorio() {
+    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    let code = 'FAEN-';
+    for (let i = 0; i < 4; i++) code += chars[Math.floor(Math.random() * chars.length)];
+    code += '-';
+    for (let i = 0; i < 4; i++) code += chars[Math.floor(Math.random() * chars.length)];
+    return code;
+}
+
+function abrirModalCodigo(modo = 'nuevo') {
+    const modal = document.getElementById('modal-codigo');
+    if (!modal) return;
+    modal.style.display = 'flex';
+    document.body.style.overflow = 'hidden';
+
+    if (modo === 'nuevo') {
+        document.getElementById('codigo-form').reset();
+        document.getElementById('codigo-valor').value    = generarCodigoAleatorio();
+        document.getElementById('codigo-valor').disabled = false;
+        document.getElementById('modal-codigo-title').textContent  = 'Nuevo Código de Acceso';
+        document.getElementById('codigo-form-submit').textContent  = 'Guardar código';
+    }
+}
+
+function cerrarModalCodigo() {
+    const modal = document.getElementById('modal-codigo');
+    if (!modal) return;
+    modal.style.display = 'none';
+    document.body.style.overflow = '';
+    editingCodigoId = null;
+}
+
+// Listeners del modal de Códigos
+document.addEventListener('DOMContentLoaded', () => {
+    // Abrir modal
+    const btnNuevoCodigo = document.getElementById('btn-nuevo-codigo');
+    if (btnNuevoCodigo) {
+        btnNuevoCodigo.addEventListener('click', () => {
+            editingCodigoId = null;
+            abrirModalCodigo('nuevo');
+        });
+    }
+
+    // Cerrar modal
+    document.getElementById('modal-codigo-close')?.addEventListener('click', cerrarModalCodigo);
+    document.getElementById('codigo-form-cancel')?.addEventListener('click', cerrarModalCodigo);
+
+    // Cerrar al hacer click fuera del modal
+    document.getElementById('modal-codigo')?.addEventListener('click', (e) => {
+        if (e.target.id === 'modal-codigo') cerrarModalCodigo();
+    });
+
+    // Cerrar con Escape
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') cerrarModalCodigo();
+    });
+
+    // Botón regenerar código
+    document.getElementById('btn-regenerar-codigo')?.addEventListener('click', () => {
+        document.getElementById('codigo-valor').value = generarCodigoAleatorio();
+    });
+
+    // Submit del formulario
+    const codigoForm = document.getElementById('codigo-form');
+    if (codigoForm) {
+        codigoForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const nombre     = document.getElementById('codigo-nombre').value.trim();
+            const valor      = document.getElementById('codigo-valor').value.trim().toUpperCase();
+            const usosMax    = document.getElementById('codigo-usos').value.trim();
+            const expiracion = document.getElementById('codigo-expiracion').value;
+
+            if (!nombre) { alert('El nombre es obligatorio'); return; }
+            if (!valor)  { alert('El código no puede estar vacío'); return; }
+
+            const body = {
+                nombre,
+                codigo:           valor,
+                usos_maximos:     usosMax ? parseInt(usosMax) : null,
+                fecha_expiracion: expiracion || null,
+            };
+
+            const submitBtn = document.getElementById('codigo-form-submit');
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Guardando...';
+
+            try {
+                const url    = editingCodigoId ? `/api/codigos/${editingCodigoId}` : '/api/codigos';
+                const method = editingCodigoId ? 'PUT' : 'POST';
+                const res    = await fetch(url, {
+                    method,
+                    headers: getAuthHeaders(),
+                    body: JSON.stringify(body)
+                });
+                if (!res.ok) {
+                    const err = await res.json();
+                    alert(err.message || 'Error al guardar');
+                    return;
+                }
+                cerrarModalCodigo();
+                await loadAdminCodigos();
+            } catch (err) {
+                console.error(err);
+                alert('Error de red');
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Guardar código';
+            }
+        });
+    }
+});
+
+
+// ===================================================================
+//  MÓDULO: ESTUDIANTES REGISTRADOS
+// ===================================================================
+
+let estudiantesData = [];
+
+async function loadAdminEstudiantes() {
+    const tbody   = document.getElementById('estudiantes-lista');
+    const counter = document.getElementById('estudiantes-count');
+    if (!tbody) return;
+
+    tbody.innerHTML = '<tr><td colspan="11" class="text-center">Cargando...</td></tr>';
+
+    try {
+        const res  = await fetch('/api/users?role=estudiante', { headers: getAuthHeaders() });
+        const data = await res.json();
+        estudiantesData = data;
+
+        renderEstudiantes(data);
+
+        // Buscador en tiempo real
+        const buscador = document.getElementById('estudiantes-buscar');
+        if (buscador) {
+            buscador.oninput = () => {
+                const q = buscador.value.toLowerCase();
+                const filtrados = estudiantesData.filter(e =>
+                    (e.nombre    || '').toLowerCase().includes(q) ||
+                    (e.dni       || '').toLowerCase().includes(q) ||
+                    (e.username  || '').toLowerCase().includes(q) ||
+                    (e.carrera   || '').toLowerCase().includes(q)
+                );
+                renderEstudiantes(filtrados);
+            };
+        }
+
+    } catch (err) {
+        console.error('Error cargando estudiantes:', err);
+        tbody.innerHTML = '<tr><td colspan="11" class="text-center">Error al cargar.</td></tr>';
+    }
+}
+
+function renderEstudiantes(lista) {
+    const tbody   = document.getElementById('estudiantes-lista');
+    const counter = document.getElementById('estudiantes-count');
+    const canWrite = hasPermission('estudiantes', 'write');
+
+    if (!lista.length) {
+        tbody.innerHTML = '<tr><td colspan="11" class="text-center">No hay estudiantes registrados.</td></tr>';
+        if (counter) counter.textContent = '';
+        return;
+    }
+
+    tbody.innerHTML = '';
+    lista.forEach(e => {
+        const activo  = e.enabled !== false;
+        const fecha   = e.created_at ? new Date(e.created_at).toLocaleDateString('es-AR') : '—';
+        const anio    = e.anio ? `${e.anio}°` : '—';
+        const estado  = activo
+            ? '<span class="badge-tipo" style="background:#4CAF50">Activo</span>'
+            : '<span class="badge-tipo" style="background:#9E9E9E">Inactivo</span>';
+
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+            <td><strong>${escapeHtml(e.nombre || '—')}</strong></td>
+            <td>${escapeHtml(e.username || '—')}</td>
+            <td>${escapeHtml(e.dni || '—')}</td>
+            <td>${escapeHtml(e.email || '—')}</td>
+            <td>${escapeHtml(e.telefono || '—')}</td>
+            <td>${escapeHtml(e.carrera || '—')}</td>
+            <td>${anio}</td>
+            <td>
+                ${e.codigo_usado ? '<span class="codigo-hidden-wrap"><span class="codigo-mask" data-code="' + escapeHtml(e.codigo_usado) + '">••••••••</span><button class="btn-reveal" title="Ver código" onclick="toggleCodigo(this)">👁</button></span>' : '—'}
+            </td>
+            <td>${fecha}</td>
+            <td>${estado}</td>
+            <td>
+                ${canWrite ? `<div class="tabla-acciones">
+                    <button class="btn-sm" title="${activo ? 'Desactivar' : 'Activar'}"
+                        style="background:${activo ? '#f59e0b' : '#10b981'};color:#fff;border:none;"
+                        onclick="toggleEstudiante('${e.id}', ${activo})">
+                        ${activo ? '⏸ Pausar' : '▶ Activar'}
+                    </button>
+                    <button class="btn-sm" title="Editar"
+                        style="background:#3b82f6;color:#fff;border:none;"
+                        onclick="editEstudiante('${e.id}')">✏️ Editar</button>
+                    <button class="btn-sm" title="Eliminar"
+                        style="background:#ef4444;color:#fff;border:none;"
+                        onclick="deleteEstudiante('${e.id}', '${escapeHtml(e.nombre || e.username)}')">🗑️ Eliminar</button>
+                </div>` : '—'}
+            </td>
+        `;
+        tbody.appendChild(tr);
+    });
+
+    if (counter) counter.textContent = `${lista.length} estudiante${lista.length !== 1 ? 's' : ''}`;
+}
+
+async function toggleEstudiante(id, estadoActual) {
+    try {
+        const res = await fetch(`/api/users/${id}`, {
+            method: 'PUT',
+            headers: getAuthHeaders(),
+            body: JSON.stringify({ enabled: !estadoActual })
+        });
+        if (res.ok) await loadAdminEstudiantes();
+        else alert('Error al cambiar el estado');
+    } catch (err) { console.error(err); }
+}
+
+async function deleteEstudiante(id, nombre) {
+    if (!confirm(`¿Eliminar al estudiante "${nombre}"? Esta acción no se puede deshacer.`)) return;
+    try {
+        const res = await fetch(`/api/users/${id}`, {
+            method: 'DELETE',
+            headers: getAuthHeaders()
+        });
+        if (res.ok) {
+            estudiantesData = estudiantesData.filter(e => e.id !== id);
+            renderEstudiantes(estudiantesData);
+        } else {
+            alert('Error al eliminar');
+        }
+    } catch (err) { console.error(err); }
+}
+
+// Exportar a CSV (Excel lo abre nativamente)
+document.addEventListener('DOMContentLoaded', () => {
+    const btnExport = document.getElementById('btn-export-estudiantes');
+    if (btnExport) {
+        btnExport.addEventListener('click', () => {
+            const token = localStorage.getItem('faen_auth_token');
+            // Descarga directa vía URL con token en query (solo para export)
+            const url = `/api/users?role=estudiante&export=csv`;
+            // Usar fetch y crear blob para mantener autenticación
+            fetch(url, { headers: getAuthHeaders() })
+                .then(res => {
+                    if (!res.ok) throw new Error('Error al exportar');
+                    return res.blob();
+                })
+                .then(blob => {
+                    const a = document.createElement('a');
+                    a.href = URL.createObjectURL(blob);
+                    a.download = `estudiantes_${new Date().toISOString().slice(0,10)}.csv`;
+                    a.click();
+                    URL.revokeObjectURL(a.href);
+                })
+                .catch(err => {
+                    console.error(err);
+                    alert('Error al exportar');
+                });
+        });
+    }
+});
+
+
+// ===================================================================
+//  MÓDULO: CEFAEN — NOTICIAS
+// ===================================================================
+
+const CEFAEN_CATEGORIAS = {
+    novedad:     { label: 'Novedad',     color: '#4f8ef7' },
+    evento:      { label: 'Evento',      color: '#34d399' },
+    comunicado:  { label: 'Comunicado',  color: '#a78bfa' },
+    urgente:     { label: 'Urgente',     color: '#f87171' },
+};
+
+let editingCefaenId = null;
+
+async function loadAdminCefaen() {
+    const tbody = document.getElementById('cefaen-lista');
+    if (!tbody) return;
+    tbody.innerHTML = '<tr><td colspan="6" class="text-center">Cargando...</td></tr>';
+
+    try {
+        const res      = await fetch('/api/noticias_cefaen', { headers: getAuthHeaders() });
+        const noticias = await res.json();
+        const canWrite = hasPermission('noticias_cefaen', 'write');
+
+        if (!noticias.length) {
+            tbody.innerHTML = '<tr><td colspan="6" class="text-center">No hay noticias publicadas aún.</td></tr>';
+            return;
+        }
+
+        tbody.innerHTML = '';
+        noticias.forEach(n => {
+            const cat    = CEFAEN_CATEGORIAS[n.categoria] || { label: n.categoria, color: '#6b7280' };
+            const fecha  = n.created_at ? new Date(n.created_at).toLocaleDateString('es-AR') : '—';
+            const estado = n.publicado !== false
+                ? '<span class="badge-tipo" style="background:#4CAF50">Publicada</span>'
+                : '<span class="badge-tipo" style="background:#9E9E9E">Borrador</span>';
+
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td>
+                    <strong>${escapeHtml(n.titulo)}</strong>
+                    ${n.imagen ? '<span style="margin-left:.4rem;font-size:.75rem;color:#6b7280;">🖼️</span>' : ''}
+                </td>
+                <td><span class="badge-tipo" style="background:${cat.color}22;color:${cat.color};">${cat.label}</span></td>
+                <td>${escapeHtml(n.autor || '—')}</td>
+                <td>${estado}</td>
+                <td>${fecha}</td>
+                <td>
+                    ${canWrite ? `<div class="tabla-acciones">
+                        <button class="btn-sm" style="background:${n.publicado !== false ? '#f59e0b' : '#10b981'};color:#fff;border:none;"
+                            onclick="toggleCefaen('${n.id}', ${n.publicado !== false})">
+                            ${n.publicado !== false ? '⏸ Pausar' : '▶ Publicar'}
+                        </button>
+                        <button class="btn-sm" style="background:#3b82f6;color:#fff;border:none;" onclick="editCefaen('${n.id}')">✏️ Editar</button>
+                        <button class="btn-sm" style="background:#ef4444;color:#fff;border:none;" onclick="deleteCefaen('${n.id}')">🗑️ Eliminar</button>
+                    </div>` : '—'}
+                </td>
+            `;
+            tbody.appendChild(tr);
+        });
+    } catch(err) {
+        console.error('Error cargando CEFAEN:', err);
+    }
+}
+
+async function toggleCefaen(id, publicadoActual) {
+    try {
+        const res = await fetch(`/api/noticias_cefaen/${id}`, {
+            method: 'PUT',
+            headers: getAuthHeaders(),
+            body: JSON.stringify({ publicado: !publicadoActual })
+        });
+        if (res.ok) await loadAdminCefaen();
+        else alert('Error al cambiar estado');
+    } catch(err) { console.error(err); }
+}
+
+async function editCefaen(id) {
+    try {
+        const res = await fetch(`/api/noticias_cefaen/${id}`, { headers: getAuthHeaders() });
+        const n   = await res.json();
+        editingCefaenId = id;
+
+        document.getElementById('cefaen-titulo').value     = n.titulo     || '';
+        document.getElementById('cefaen-contenido').value  = n.contenido  || '';
+        document.getElementById('cefaen-categoria').value  = n.categoria  || 'novedad';
+        document.getElementById('cefaen-autor').value      = n.autor      || '';
+        document.getElementById('cefaen-publicado').checked = n.publicado !== false;
+
+        if (n.imagen) {
+            document.getElementById('cefaen-img-preview-el').src = '/' + n.imagen;
+            document.getElementById('cefaen-imagen-preview').style.display = 'block';
+        } else {
+            document.getElementById('cefaen-imagen-preview').style.display = 'none';
+        }
+
+        document.getElementById('modal-cefaen-title').textContent  = 'Editar Noticia';
+        document.getElementById('cefaen-form-submit').textContent  = 'Actualizar';
+        document.getElementById('modal-cefaen').style.display      = 'flex';
+        document.body.style.overflow = 'hidden';
+    } catch(err) { console.error(err); }
+}
+
+async function deleteCefaen(id) {
+    if (!confirm('¿Eliminar esta noticia? Se borrará también la imagen.')) return;
+    try {
+        const res = await fetch(`/api/noticias_cefaen/${id}`, {
+            method: 'DELETE',
+            headers: getAuthHeaders()
+        });
+        if (res.ok) await loadAdminCefaen();
+        else alert('Error al eliminar');
+    } catch(err) { console.error(err); }
+}
+
+// Listeners modal CEFAEN
+document.addEventListener('DOMContentLoaded', () => {
+    const btnNueva = document.getElementById('btn-nueva-noticia-cefaen');
+    if (btnNueva) {
+        btnNueva.addEventListener('click', () => {
+            editingCefaenId = null;
+            document.getElementById('cefaen-form').reset();
+            document.getElementById('cefaen-publicado').checked = true;
+            document.getElementById('cefaen-imagen-preview').style.display = 'none';
+            document.getElementById('modal-cefaen-title').textContent = 'Nueva Noticia';
+            document.getElementById('cefaen-form-submit').textContent = 'Publicar';
+            document.getElementById('modal-cefaen').style.display = 'flex';
+            document.body.style.overflow = 'hidden';
+        });
+    }
+
+    document.getElementById('modal-cefaen-close')?.addEventListener('click', cerrarModalCefaen);
+    document.getElementById('cefaen-form-cancel')?.addEventListener('click', cerrarModalCefaen);
+    document.getElementById('modal-cefaen')?.addEventListener('click', e => {
+        if (e.target.id === 'modal-cefaen') cerrarModalCefaen();
+    });
+
+    // Preview imagen
+    document.getElementById('cefaen-imagen')?.addEventListener('change', function() {
+        const file = this.files[0];
+        if (file) {
+            const reader = new FileReader();
+            reader.onload = e => {
+                document.getElementById('cefaen-img-preview-el').src = e.target.result;
+                document.getElementById('cefaen-imagen-preview').style.display = 'block';
+            };
+            reader.readAsDataURL(file);
+        }
+    });
+
+    // Submit
+    document.getElementById('cefaen-form')?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const submit = document.getElementById('cefaen-form-submit');
+        submit.disabled = true;
+        submit.textContent = 'Guardando...';
+
+        try {
+            const fd = new FormData();
+            fd.append('titulo',    document.getElementById('cefaen-titulo').value.trim());
+            fd.append('contenido', document.getElementById('cefaen-contenido').value.trim());
+            fd.append('categoria', document.getElementById('cefaen-categoria').value);
+            fd.append('autor',     document.getElementById('cefaen-autor').value.trim());
+            fd.append('publicado', document.getElementById('cefaen-publicado').checked ? '1' : '0');
+
+            const imgFile = document.getElementById('cefaen-imagen').files[0];
+            if (imgFile) fd.append('imagen', imgFile);
+
+            if (editingCefaenId) fd.append('_method', 'PUT');
+
+            const url    = editingCefaenId ? `/api/noticias_cefaen/${editingCefaenId}` : '/api/noticias_cefaen';
+            const token  = localStorage.getItem('faen_auth_token');
+            const res    = await fetch(url, {
+                method: 'POST',
+                headers: token ? { 'Authorization': `Bearer ${token}` } : {},
+                body: fd
+            });
+
+            if (!res.ok) {
+                const err = await res.json();
+                alert(err.message || 'Error al guardar');
+                return;
+            }
+            cerrarModalCefaen();
+            await loadAdminCefaen();
+        } catch(err) {
+            console.error(err);
+            alert('Error de red');
+        } finally {
+            submit.disabled = false;
+            submit.textContent = editingCefaenId ? 'Actualizar' : 'Publicar';
+        }
+    });
+});
+
+function cerrarModalCefaen() {
+    document.getElementById('modal-cefaen').style.display = 'none';
+    document.body.style.overflow = '';
+    editingCefaenId = null;
+}
+
+
+// ===================================================================
+//  CONFIG: REDES SOCIALES CEFAEN (panel admin)
+// ===================================================================
+
+async function loadRedesConfigAdmin() {
+    try {
+        const res  = await fetch('/api/config?action=redes_sociales');
+        const data = await res.json();
+        const campos = ['instagram','facebook','tiktok','whatsapp'];
+        campos.forEach(r => {
+            const el = document.getElementById('red-' + r);
+            if (el) el.value = data[r] || '';
+        });
+    } catch(err) { console.error('Error cargando redes:', err); }
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+    const btnGuardarRedes = document.getElementById('btn-guardar-redes');
+    if (btnGuardarRedes) {
+        btnGuardarRedes.addEventListener('click', async () => {
+            const body = {
+                instagram: (document.getElementById('red-instagram')?.value || '').trim().replace('@',''),
+                facebook:  (document.getElementById('red-facebook')?.value  || '').trim(),
+                tiktok:    (document.getElementById('red-tiktok')?.value    || '').trim().replace('@',''),
+                whatsapp:  (document.getElementById('red-whatsapp')?.value  || '').trim().replace(/\D/g,''),
+            };
+            try {
+                const res = await fetch('/api/config?action=redes_sociales', {
+                    method: 'PUT',
+                    headers: getAuthHeaders(),
+                    body: JSON.stringify(body)
+                });
+                if (res.ok) {
+                    const msg = document.getElementById('redes-guardado-msg');
+                    if (msg) { msg.style.display = 'inline'; setTimeout(() => { msg.style.display = 'none'; }, 2500); }
+                } else { alert('Error al guardar'); }
+            } catch(err) { alert('Error de red'); }
+        });
+    }
+});
+
+
+// ── Editar estudiante ────────────────────────────────────────────
+function editEstudiante(id) {
+    const e = estudiantesData.find(x => x.id === id);
+    if (!e) return;
+
+    document.getElementById('est-edit-id').value       = e.id;
+    document.getElementById('est-edit-nombre').value   = e.nombre   || '';
+    document.getElementById('est-edit-carrera').value  = e.carrera  || '';
+    document.getElementById('est-edit-anio').value     = e.anio     || 0;
+    document.getElementById('est-edit-email').value    = e.email    || '';
+    document.getElementById('est-edit-telefono').value = e.telefono || '';
+
+    document.getElementById('modal-estudiante').style.display = 'flex';
+    document.body.style.overflow = 'hidden';
+}
+
+function cerrarModalEstudiante() {
+    document.getElementById('modal-estudiante').style.display = 'none';
+    document.body.style.overflow = '';
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+    document.getElementById('modal-estudiante-close')?.addEventListener('click', cerrarModalEstudiante);
+    document.getElementById('est-edit-cancel')?.addEventListener('click', cerrarModalEstudiante);
+    document.getElementById('modal-estudiante')?.addEventListener('click', e => {
+        if (e.target.id === 'modal-estudiante') cerrarModalEstudiante();
+    });
+
+    document.getElementById('estudiante-edit-form')?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const id     = document.getElementById('est-edit-id').value;
+        const submit = document.getElementById('est-edit-submit');
+        submit.disabled = true;
+        submit.textContent = 'Guardando...';
+
+        const body = {
+            nombre:   document.getElementById('est-edit-nombre').value.trim(),
+            carrera:  document.getElementById('est-edit-carrera').value.trim(),
+            anio:     parseInt(document.getElementById('est-edit-anio').value) || 0,
+            email:    document.getElementById('est-edit-email').value.trim(),
+            telefono: document.getElementById('est-edit-telefono').value.trim(),
+        };
+
+        try {
+            const res = await fetch(`/api/users/${id}`, {
+                method: 'PUT',
+                headers: getAuthHeaders(),
+                body: JSON.stringify(body)
+            });
+            if (res.ok) {
+                cerrarModalEstudiante();
+                await loadAdminEstudiantes();
+            } else {
+                const err = await res.json();
+                alert(err.message || 'Error al guardar');
+            }
+        } catch(err) {
+            alert('Error de red');
+        } finally {
+            submit.disabled = false;
+            submit.textContent = 'Guardar cambios';
+        }
+    });
+});
+
+
+// ===================================================================
+//  BADGE: NUEVOS ESTUDIANTES (últimas 24hs)
+// ===================================================================
+
+async function actualizarBadgeEstudiantes() {
+    const badge = document.getElementById('badge-nuevos-estudiantes');
+    if (!badge) return;
+    if (!hasPermission('estudiantes', 'read')) return;
+
+    try {
+        const res      = await fetch('/api/users?role=estudiante', { headers: getAuthHeaders() });
+        const students = await res.json();
+
+        const hace24hs = Date.now() - 24 * 60 * 60 * 1000;
+        const nuevos   = students.filter(e => {
+            if (!e.created_at) return false;
+            return new Date(e.created_at).getTime() > hace24hs;
+        });
+
+        if (nuevos.length > 0) {
+            badge.textContent   = nuevos.length > 9 ? '9+' : nuevos.length;
+            badge.style.display = 'inline-block';
+        } else {
+            badge.style.display = 'none';
+        }
+    } catch(err) {
+        console.error('Error actualizando badge estudiantes:', err);
+    }
+}

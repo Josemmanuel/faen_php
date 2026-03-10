@@ -1,0 +1,936 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portal Estudiantil — FAEN</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        :root {
+            --bg:        #0f1117;
+            --bg2:       #181c27;
+            --bg3:       #1e2333;
+            --border:    rgba(255,255,255,0.08);
+            --accent:    #4f8ef7;
+            --accent2:   #7c5fe6;
+            --green:     #34d399;
+            --orange:    #fb923c;
+            --red:       #f87171;
+            --text:      #e8eaf0;
+            --muted:     #7a8099;
+            --card-glow: rgba(79,142,247,0.06);
+        }
+
+        body {
+            font-family: 'Sora', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+        }
+
+        /* ── Topbar ── */
+        .topbar {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: rgba(15,17,23,0.85);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: .75rem 1.5rem;
+            gap: 1rem;
+        }
+
+        .topbar-brand {
+            display: flex;
+            align-items: center;
+            gap: .75rem;
+        }
+
+        .topbar-brand img {
+            width: 36px;
+            height: 36px;
+            object-fit: contain;
+            border-radius: 8px;
+            background: var(--bg3);
+            padding: 3px;
+        }
+
+        .topbar-brand h1 {
+            font-size: .95rem;
+            font-weight: 600;
+            color: var(--text);
+            line-height: 1.2;
+        }
+
+        .topbar-brand span {
+            display: block;
+            font-size: .72rem;
+            color: var(--muted);
+            font-weight: 400;
+        }
+
+        .topbar-user {
+            display: flex;
+            align-items: center;
+            gap: .75rem;
+        }
+
+        .user-chip {
+            display: flex;
+            align-items: center;
+            gap: .5rem;
+            background: var(--bg3);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: .35rem .75rem .35rem .5rem;
+            font-size: .82rem;
+        }
+
+        .user-avatar {
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--accent), var(--accent2));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: .75rem;
+            font-weight: 700;
+            color: #fff;
+            flex-shrink: 0;
+        }
+
+        .btn-logout {
+            background: none;
+            border: 1px solid var(--border);
+            color: var(--muted);
+            padding: .35rem .75rem;
+            border-radius: 8px;
+            font-size: .8rem;
+            cursor: pointer;
+            font-family: inherit;
+            transition: all .2s;
+        }
+        .btn-logout:hover { border-color: var(--red); color: var(--red); }
+
+        /* ── Nav tabs ── */
+        .nav-tabs {
+            display: flex;
+            gap: .25rem;
+            padding: 1rem 1.5rem 0;
+            border-bottom: 1px solid var(--border);
+            overflow-x: auto;
+            scrollbar-width: none;
+        }
+        .nav-tabs::-webkit-scrollbar { display: none; }
+
+        .nav-tab {
+            display: flex;
+            align-items: center;
+            gap: .5rem;
+            padding: .6rem 1.1rem;
+            border-radius: 8px 8px 0 0;
+            font-size: .875rem;
+            font-weight: 500;
+            color: var(--muted);
+            cursor: pointer;
+            border: 1px solid transparent;
+            border-bottom: none;
+            background: none;
+            white-space: nowrap;
+            transition: all .2s;
+            position: relative;
+            bottom: -1px;
+        }
+
+        .nav-tab:hover { color: var(--text); background: var(--bg3); }
+
+        .nav-tab.active {
+            color: var(--accent);
+            background: var(--bg2);
+            border-color: var(--border);
+            border-bottom-color: var(--bg2);
+        }
+
+        /* ── Content ── */
+        .portal-content {
+            padding: 1.5rem;
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        .tab-panel { display: none; }
+        .tab-panel.active { display: block; animation: fadeUp .25s ease; }
+
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(8px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ── Cards de bienvenida ── */
+        .welcome-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: var(--bg2);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.25rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .stat-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+            flex-shrink: 0;
+        }
+
+        .stat-info strong { display: block; font-size: 1.3rem; font-weight: 700; }
+        .stat-info span   { font-size: .78rem; color: var(--muted); }
+
+        /* ── Biblioteca ── */
+        .bib-filtros {
+            display: flex;
+            gap: .75rem;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .select-dark {
+            background: var(--bg2);
+            border: 1px solid var(--border);
+            color: var(--text);
+            padding: .5rem .9rem;
+            border-radius: 8px;
+            font-size: .875rem;
+            font-family: inherit;
+            cursor: pointer;
+            min-width: 180px;
+        }
+        .select-dark:focus { outline: none; border-color: var(--accent); }
+
+        .bib-grupo {
+            margin-bottom: 1.5rem;
+        }
+
+        .bib-grupo-titulo {
+            font-size: .78rem;
+            font-weight: 600;
+            color: var(--accent);
+            text-transform: uppercase;
+            letter-spacing: .08em;
+            padding: .5rem 0;
+            border-bottom: 1px solid var(--border);
+            margin-bottom: .75rem;
+            display: flex;
+            align-items: center;
+            gap: .5rem;
+        }
+
+        .bib-materia-card {
+            background: var(--bg2);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            margin-bottom: .75rem;
+            overflow: hidden;
+            transition: border-color .2s;
+        }
+        .bib-materia-card:hover { border-color: rgba(79,142,247,0.3); }
+
+        .bib-materia-header {
+            padding: .9rem 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .bib-materia-nombre {
+            font-size: .9rem;
+            font-weight: 600;
+        }
+
+        .bib-materia-count {
+            font-size: .75rem;
+            color: var(--muted);
+            background: var(--bg3);
+            padding: .2rem .6rem;
+            border-radius: 20px;
+        }
+
+        .bib-archivos-list {
+            padding: 0 1rem 1rem;
+            display: flex;
+            flex-wrap: wrap;
+            gap: .5rem;
+        }
+
+        .archivo-chip {
+            display: flex;
+            align-items: center;
+            gap: .4rem;
+            background: var(--bg3);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: .4rem .8rem;
+            text-decoration: none;
+            color: var(--text);
+            font-size: .82rem;
+            transition: all .2s;
+        }
+        .archivo-chip:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+            background: rgba(79,142,247,0.08);
+        }
+
+        .archivo-tipo {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: .7rem;
+            color: var(--muted);
+            text-transform: uppercase;
+        }
+
+        /* ── Calendario ── */
+        .cal-filtros {
+            display: flex;
+            gap: .75rem;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .input-dark {
+            background: var(--bg2);
+            border: 1px solid var(--border);
+            color: var(--text);
+            padding: .5rem .9rem;
+            border-radius: 8px;
+            font-size: .875rem;
+            font-family: inherit;
+        }
+        .input-dark:focus { outline: none; border-color: var(--accent); }
+
+        .eventos-lista {
+            display: flex;
+            flex-direction: column;
+            gap: .6rem;
+        }
+
+        .evento-card {
+            background: var(--bg2);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 1rem 1.25rem;
+            display: flex;
+            gap: 1rem;
+            align-items: flex-start;
+            transition: border-color .2s;
+        }
+        .evento-card:hover { border-color: rgba(255,255,255,0.15); }
+
+        .evento-fecha-box {
+            background: var(--bg3);
+            border-radius: 8px;
+            padding: .4rem .7rem;
+            text-align: center;
+            min-width: 52px;
+            flex-shrink: 0;
+        }
+
+        .evento-dia   { font-size: 1.3rem; font-weight: 700; line-height: 1; }
+        .evento-mes   { font-size: .65rem; text-transform: uppercase; color: var(--muted); letter-spacing: .05em; }
+
+        .evento-info { flex: 1; }
+        .evento-titulo { font-size: .9rem; font-weight: 600; margin-bottom: .3rem; }
+        .evento-desc   { font-size: .8rem; color: var(--muted); }
+        .evento-meta   { display: flex; gap: .5rem; margin-top: .4rem; flex-wrap: wrap; }
+
+        .badge {
+            font-size: .72rem;
+            padding: .15rem .55rem;
+            border-radius: 20px;
+            font-weight: 600;
+        }
+
+        /* ── Empty state ── */
+        .empty-state {
+            text-align: center;
+            padding: 3rem 1rem;
+            color: var(--muted);
+        }
+        .empty-state .empty-icon { font-size: 2.5rem; margin-bottom: .75rem; }
+        .empty-state p { font-size: .9rem; }
+
+        /* ── Loading ── */
+        .loading {
+            display: flex;
+            justify-content: center;
+            padding: 2rem;
+        }
+        .spinner {
+            width: 28px; height: 28px;
+            border: 3px solid var(--border);
+            border-top-color: var(--accent);
+            border-radius: 50%;
+            animation: spin .7s linear infinite;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* ── Responsive ── */
+        @media (max-width: 600px) {
+            .topbar { padding: .6rem 1rem; }
+            .portal-content { padding: 1rem; }
+            .nav-tabs { padding: .75rem 1rem 0; }
+        }
+
+        /* ── Noticias CEFAEN ── */
+        .noticias-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1.25rem;
+        }
+
+        .noticia-card {
+            background: var(--bg2);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            overflow: hidden;
+            transition: border-color .2s, transform .2s;
+        }
+        .noticia-card:hover { border-color: rgba(79,142,247,0.3); transform: translateY(-2px); }
+
+        .noticia-img {
+            width: 100%;
+            height: 160px;
+            object-fit: cover;
+            display: block;
+        }
+
+        .noticia-body { padding: 1rem; }
+
+        .noticia-cat {
+            font-size: .72rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: .06em;
+            margin-bottom: .5rem;
+        }
+
+        .noticia-titulo {
+            font-size: .95rem;
+            font-weight: 700;
+            margin-bottom: .5rem;
+            line-height: 1.4;
+        }
+
+        .noticia-contenido {
+            font-size: .82rem;
+            color: var(--muted);
+            line-height: 1.6;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .noticia-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: .75rem;
+            padding-top: .75rem;
+            border-top: 1px solid var(--border);
+            font-size: .75rem;
+            color: var(--muted);
+        }
+
+
+
+        /* ── Footer redes ── */
+        .portal-footer {
+            margin-top: 3rem;
+            border-top: 1px solid var(--border);
+            padding: 1.5rem;
+            text-align: center;
+        }
+
+        .redes-label {
+            font-size: .78rem;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: .08em;
+            margin-bottom: .75rem;
+        }
+
+        .redes-links {
+            display: flex;
+            justify-content: center;
+            gap: .75rem;
+            flex-wrap: wrap;
+        }
+
+        .red-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: .45rem;
+            padding: .5rem 1rem;
+            border-radius: 20px;
+            text-decoration: none;
+            font-size: .85rem;
+            font-weight: 600;
+            font-family: inherit;
+            transition: opacity .2s, transform .15s;
+            color: #fff;
+        }
+        .red-btn:hover { opacity: .85; transform: translateY(-2px); }
+        .red-btn.instagram { background: linear-gradient(135deg, #f09433, #e6683c, #dc2743, #cc2366, #bc1888); }
+        .red-btn.facebook  { background: #1877f2; }
+        .red-btn.tiktok    { background: #010101; }
+        .red-btn.whatsapp  { background: #25d366; }
+
+        .footer-copy {
+            margin-top: 1rem;
+            font-size: .75rem;
+            color: var(--muted);
+        }
+
+        /* ── Badge Nuevo ── */
+        .badge-nuevo {
+            display: inline-block;
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: #fff;
+            font-size: .65rem;
+            font-weight: 700;
+            padding: .15rem .45rem;
+            border-radius: 20px;
+            text-transform: uppercase;
+            letter-spacing: .04em;
+            margin-left: .4rem;
+            vertical-align: middle;
+            animation: pulse-green 2s infinite;
+        }
+        @keyframes pulse-green {
+            0%, 100% { opacity: 1; }
+            50%       { opacity: .7; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Topbar -->
+    <header class="topbar">
+        <div class="topbar-brand">
+            <img src="images/faen.jpg" alt="FAEN">
+            <h1>Portal Estudiantil <span>FAEN</span></h1>
+        </div>
+        <div class="topbar-user">
+            <div class="user-chip">
+                <div class="user-avatar" id="user-avatar">?</div>
+                <span id="user-nombre">Cargando...</span>
+            </div>
+            <button class="btn-logout" onclick="cerrarSesion()">Salir</button>
+        </div>
+    </header>
+
+    <!-- Tabs -->
+    <nav class="nav-tabs">
+        <button class="nav-tab active" onclick="switchTab('biblioteca', this)">
+            📚 Biblioteca Virtual
+        </button>
+        <button class="nav-tab" onclick="switchTab('calendario', this)">
+            📅 Calendario
+        </button>
+        <button class="nav-tab" onclick="switchTab('cefaen', this)">
+            📣 CEFAEN
+        </button>
+
+    </nav>
+
+    <!-- Contenido -->
+    <div class="portal-content">
+
+        <!-- Tab: Biblioteca -->
+        <div class="tab-panel active" id="tab-biblioteca">
+            <div id="bib-info-usuario" style="
+                display:flex;align-items:center;gap:.75rem;
+                background:var(--bg2);border:1px solid var(--border);
+                border-radius:10px;padding:.75rem 1rem;margin-bottom:1.5rem;
+                font-size:.85rem;color:var(--muted);">
+            </div>
+            <div id="portal-biblioteca-content">
+                <div class="loading"><div class="spinner"></div></div>
+            </div>
+        </div>
+
+        <!-- Tab: Calendario -->
+        <div class="tab-panel" id="tab-calendario">
+            <div class="cal-filtros">
+                <input type="month" class="input-dark" id="p-filtro-mes">
+                <select class="select-dark" id="p-filtro-tipo-cal">
+                    <option value="">Todos los tipos</option>
+                    <option value="clase">Clases</option>
+                    <option value="parcial">Parciales</option>
+                    <option value="final">Finales</option>
+                    <option value="mesa">Mesas de Examen</option>
+                    <option value="pase">Solicitud de Pases</option>
+                    <option value="feriado">Feriados</option>
+                    <option value="administrativo">Administrativo</option>
+                </select>
+            </div>
+            <div id="portal-calendario-content">
+                <div class="loading"><div class="spinner"></div></div>
+            </div>
+        </div>
+
+
+        <!-- Tab: CEFAEN -->
+        <div class="tab-panel" id="tab-cefaen">
+            <div id="portal-cefaen-content">
+                <div class="loading"><div class="spinner"></div></div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Footer redes sociales -->
+    <footer class="portal-footer" id="portal-footer" style="display:none;">
+        <div class="redes-label">Seguinos en redes</div>
+        <div class="redes-links" id="redes-links-container"></div>
+        <div class="footer-copy">CEFAEN — Centro de Estudiantes FAEN</div>
+    </footer>
+
+    <script src="js/auth.js"></script>
+    <script>
+    // ── Guard: solo estudiantes ──────────────────────────────────
+    (function() {
+        const token = localStorage.getItem('faen_auth_token');
+        const user  = JSON.parse(localStorage.getItem('faen_auth_user') || 'null');
+        if (!token || !user) {
+            window.location.replace('/login.html');
+            return;
+        }
+        if (user.role !== 'estudiante') {
+            window.location.replace('/admin.html');
+            return;
+        }
+        // Mostrar info del usuario
+        const nombre  = user.nombre || user.username || '';
+        const inicial = nombre.charAt(0).toUpperCase();
+        document.getElementById('user-avatar').textContent  = inicial;
+        document.getElementById('user-nombre').textContent  = nombre;
+    })();
+
+    // ── Logout ───────────────────────────────────────────────────
+    function cerrarSesion() {
+        localStorage.removeItem('faen_auth_token');
+        localStorage.removeItem('faen_auth_user');
+        sessionStorage.clear();
+        window.location.replace('/login.html');
+    }
+
+    // ── Tabs ─────────────────────────────────────────────────────
+    function switchTab(name, btn) {
+        document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+        document.querySelectorAll('.nav-tab').forEach(b => b.classList.remove('active'));
+        document.getElementById('tab-' + name).classList.add('active');
+        btn.classList.add('active');
+
+        if (name === 'biblioteca') loadBiblioteca();
+        if (name === 'calendario') loadCalendario();
+        if (name === 'cefaen')     loadCefaen();
+
+    }
+
+    // ── Biblioteca ───────────────────────────────────────────────
+    const TIPO_ICONOS = { pdf: '📄', doc: '📝', imagen: '🖼️', otro: '📎' };
+
+    async function loadBiblioteca() {
+        const container = document.getElementById('portal-biblioteca-content');
+        container.innerHTML = '<div class="loading"><div class="spinner"></div></div>';
+
+        const user    = JSON.parse(localStorage.getItem('faen_auth_user') || '{}');
+        const carrera = user.carrera || '';
+        const anio    = parseInt(user.anio) || 0;
+
+        // Mostrar info del filtro activo
+        const infoEl = document.getElementById('bib-info-usuario');
+        if (infoEl) {
+            infoEl.innerHTML = carrera
+                ? `🎓 Mostrando materias de <strong style="color:var(--text);margin:0 .3rem">${carrera}</strong> hasta <strong style="color:var(--accent);margin:0 .3rem">${anio}° año</strong>`
+                : `📚 Mostrando todas las materias disponibles`;
+        }
+
+        try {
+            const params = new URLSearchParams({ action: 'materias' });
+            if (carrera) params.append('carrera', carrera);
+
+            const res  = await fetch('/api/biblioteca?' + params.toString());
+            let data   = await res.json();
+
+            // Filtrar: solo años <= año del estudiante
+            if (anio > 0) {
+                data = data.filter(m => parseInt(m.anio) <= anio);
+            }
+
+            if (!data.length) {
+                container.innerHTML = `<div class="empty-state">
+                    <div class="empty-icon">📚</div>
+                    <p>No hay materias cargadas para tu carrera y año aún.</p>
+                </div>`;
+                return;
+            }
+
+            // Agrupar por carrera + año
+            const grupos = {};
+            data.forEach(m => {
+                const k = `${m.carrera}||${m.anio}`;
+                if (!grupos[k]) grupos[k] = { carrera: m.carrera, anio: m.anio, materias: [] };
+                grupos[k].materias.push(m);
+            });
+
+            container.innerHTML = '';
+            Object.values(grupos)
+                .sort((a,b) => a.carrera.localeCompare(b.carrera) || a.anio - b.anio)
+                .forEach(g => {
+                    const div = document.createElement('div');
+                    div.className = 'bib-grupo';
+                    div.innerHTML = `<div class="bib-grupo-titulo">🎓 ${g.carrera} — ${g.anio}° Año</div>`;
+
+                    g.materias.forEach(m => {
+                        const card = document.createElement('div');
+                        card.className = 'bib-materia-card';
+                        const archivos = m.archivos || [];
+                        card.innerHTML = `
+                            <div class="bib-materia-header" onclick="toggleMateria(this)">
+                                <span class="bib-materia-nombre">📖 ${m.materia}</span>
+                                <span class="bib-materia-count">${archivos.length} archivo${archivos.length!==1?'s':''}</span>
+                            </div>
+                            <div class="bib-archivos-list" style="display:none;">
+                                ${archivos.length
+                                    ? archivos.map(a => {
+                                        const hace7dias = Date.now() - 7 * 24 * 60 * 60 * 1000;
+                                        const esNuevo   = a.fecha && new Date(a.fecha).getTime() > hace7dias;
+                                        return `
+                                        <a href="/${a.url}" target="_blank" class="archivo-chip">
+                                            ${TIPO_ICONOS[a.tipo]||'📎'}
+                                            ${a.titulo}
+                                            ${esNuevo ? '<span class="badge-nuevo">Nuevo</span>' : ''}
+                                            <span class="archivo-tipo">${a.tipo}</span>
+                                        </a>`;
+                                    }).join('')
+                                    : '<span style="color:var(--muted);font-size:.82rem;">Sin archivos aún</span>'
+                                }
+                            </div>
+                        `;
+                        div.appendChild(card);
+                    });
+
+                    container.appendChild(div);
+                });
+
+        } catch(err) {
+            container.innerHTML = `<div class="empty-state"><p>Error al cargar la biblioteca.</p></div>`;
+        }
+    }
+
+    function toggleMateria(header) {
+        const list = header.nextElementSibling;
+        list.style.display = list.style.display === 'none' ? 'flex' : 'none';
+    }
+
+    // ── Calendario ───────────────────────────────────────────────
+    const TIPO_COLORES = {
+        clase:'#4f8ef7', parcial:'#fb923c', final:'#f87171',
+        mesa:'#a78bfa', pase:'#34d399', feriado:'#94a3b8',
+        administrativo:'#60a5fa', otro:'#6b7280'
+    };
+    const TIPO_LABELS = {
+        clase:'Clases', parcial:'Parcial', final:'Final',
+        mesa:'Mesa de Examen', pase:'Pases', feriado:'Feriado',
+        administrativo:'Administrativo', otro:'Otro'
+    };
+    const MESES = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+
+    async function loadCalendario() {
+        const container = document.getElementById('portal-calendario-content');
+        container.innerHTML = '<div class="loading"><div class="spinner"></div></div>';
+
+        const mes  = document.getElementById('p-filtro-mes').value;
+        const tipo = document.getElementById('p-filtro-tipo-cal').value;
+
+        try {
+            const params = new URLSearchParams();
+            if (mes)  params.append('mes', mes);
+            if (tipo) params.append('tipo', tipo);
+            const url = '/api/calendario' + ([...params].length ? '?'+params : '');
+
+            let eventos = await (await fetch(url)).json();
+            if (tipo) eventos = eventos.filter(e => e.tipo === tipo);
+
+            if (!eventos.length) {
+                container.innerHTML = `<div class="empty-state">
+                    <div class="empty-icon">📅</div>
+                    <p>No hay eventos para este período.</p>
+                </div>`;
+                return;
+            }
+
+            container.innerHTML = '';
+            const lista = document.createElement('div');
+            lista.className = 'eventos-lista';
+
+            eventos.forEach(e => {
+                const [y,m,d] = e.fecha_inicio.split('-');
+                const color   = TIPO_COLORES[e.tipo] || '#6b7280';
+                const label   = TIPO_LABELS[e.tipo]  || e.tipo;
+                const card    = document.createElement('div');
+                card.className = 'evento-card';
+                card.innerHTML = `
+                    <div class="evento-fecha-box">
+                        <div class="evento-dia">${d}</div>
+                        <div class="evento-mes">${MESES[parseInt(m)-1]}</div>
+                    </div>
+                    <div class="evento-info">
+                        <div class="evento-titulo">${e.titulo}</div>
+                        ${e.descripcion ? `<div class="evento-desc">${e.descripcion}</div>` : ''}
+                        <div class="evento-meta">
+                            <span class="badge" style="background:${color}22;color:${color};">${label}</span>
+                            ${e.carrera ? `<span class="badge" style="background:var(--bg3);color:var(--muted);">🎓 ${e.carrera}</span>` : ''}
+                            ${e.fecha_fin ? `<span class="badge" style="background:var(--bg3);color:var(--muted);">hasta ${e.fecha_fin.split('-').reverse().join('/')}</span>` : ''}
+                        </div>
+                    </div>
+                `;
+                lista.appendChild(card);
+            });
+
+            container.appendChild(lista);
+
+        } catch(err) {
+            container.innerHTML = `<div class="empty-state"><p>Error al cargar el calendario.</p></div>`;
+        }
+    }
+
+    // ── Filtros ──────────────────────────────────────────────────
+
+    document.getElementById('p-filtro-mes').addEventListener('change', loadCalendario);
+    document.getElementById('p-filtro-tipo-cal').addEventListener('change', loadCalendario);
+
+
+    // ── CEFAEN ───────────────────────────────────────────────────
+    const CAT_COLORES = {
+        novedad:'#4f8ef7', evento:'#34d399', comunicado:'#a78bfa', urgente:'#f87171'
+    };
+    const CAT_LABELS = {
+        novedad:'Novedad', evento:'Evento', comunicado:'Comunicado', urgente:'Urgente'
+    };
+
+    async function loadCefaen() {
+        const container = document.getElementById('portal-cefaen-content');
+        container.innerHTML = '<div class="loading"><div class="spinner"></div></div>';
+
+        try {
+            const res      = await fetch('/api/noticias_cefaen?publicadas=1');
+            const noticias = await res.json();
+
+            if (!noticias.length) {
+                container.innerHTML = `<div class="empty-state">
+                    <div class="empty-icon">📣</div>
+                    <p>No hay noticias publicadas aún.</p>
+                </div>`;
+                return;
+            }
+
+            container.innerHTML = '<div class="noticias-grid" id="noticias-grid"></div>';
+            const grid = document.getElementById('noticias-grid');
+
+            noticias.forEach(n => {
+                const color = CAT_COLORES[n.categoria] || '#6b7280';
+                const label = CAT_LABELS[n.categoria]  || n.categoria;
+                const fecha = n.created_at ? new Date(n.created_at).toLocaleDateString('es-AR', { day:'numeric', month:'long', year:'numeric' }) : '';
+
+                const card = document.createElement('div');
+                card.className = 'noticia-card';
+                card.innerHTML = `
+                    ${n.imagen ? `<img class="noticia-img" src="/${n.imagen}" alt="${n.titulo}">` : ''}
+                    <div class="noticia-body">
+                        <div class="noticia-cat" style="color:${color};">${label}</div>
+                        <div class="noticia-titulo">${n.titulo}</div>
+                        <div class="noticia-contenido">${n.contenido}</div>
+                        <div class="noticia-meta">
+                            <span>${n.autor ? '✍️ ' + n.autor : ''}</span>
+                            <span>📅 ${fecha}</span>
+                        </div>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+
+        } catch(err) {
+            container.innerHTML = `<div class="empty-state"><p>Error al cargar.</p></div>`;
+        }
+    }
+
+
+
+    // ── Actualizar switchTab para los nuevos tabs ─────────────────
+    const _switchTabOrig = switchTab;
+
+    // ── Footer redes sociales ────────────────────────────────────
+    async function loadRedesSociales() {
+        try {
+            const res  = await fetch('/api/config?action=redes_sociales');
+            const data = await res.json();
+
+            const redes = [
+                { key: 'instagram', label: 'Instagram', icon: '📸', cls: 'instagram', url: u => `https://instagram.com/${u}` },
+                { key: 'facebook',  label: 'Facebook',  icon: '📘', cls: 'facebook',  url: u => u.startsWith('http') ? u : `https://facebook.com/${u}` },
+                { key: 'tiktok',    label: 'TikTok',    icon: '🎵', cls: 'tiktok',    url: u => `https://tiktok.com/@${u}` },
+                { key: 'whatsapp',  label: 'WhatsApp',  icon: '💬', cls: 'whatsapp',  url: u => `https://wa.me/${u}` },
+            ];
+
+            const container = document.getElementById('redes-links-container');
+            const footer    = document.getElementById('portal-footer');
+            let   hay       = false;
+
+            redes.forEach(r => {
+                const val = (data[r.key] || '').trim();
+                if (!val) return;
+                hay = true;
+                const a = document.createElement('a');
+                a.href      = r.url(val);
+                a.target    = '_blank';
+                a.rel       = 'noopener noreferrer';
+                a.className = `red-btn ${r.cls}`;
+                a.innerHTML = `${r.icon} ${r.label}`;
+                container.appendChild(a);
+            });
+
+            if (hay) footer.style.display = 'block';
+        } catch(err) { console.error('Error cargando redes:', err); }
+    }
+
+    // ── Init ─────────────────────────────────────────────────────
+    loadBiblioteca();
+    loadRedesSociales();
+    </script>
+</body>
+</html>

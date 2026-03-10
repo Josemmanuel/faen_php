@@ -1,12 +1,12 @@
 {
     "preinscripcion": {
         "enabled": true,
-        "url": "https:\/\/guarani.unf.edu.ar\/preinscripcion\/unaf\/?__o="
+        "url": "https://guarani.unf.edu.ar/preinscripcion/unaf/?__o="
     },
     "studentLinks": [
         {
             "title": "Aula Virtual",
-            "url": "https:\/\/faen.ead2.unf.edu.ar\/",
+            "url": "https://faen.ead2.unf.edu.ar/",
             "icon": "🔗",
             "id": "1768826024163"
         }
@@ -19,21 +19,21 @@
             "links": [
                 {
                     "title": "Preinscripción",
-                    "url": "https:\/\/guarani.unf.edu.ar\/preinscripcion\/unaf\/?__o=",
+                    "url": "https://guarani.unf.edu.ar/preinscripcion/unaf/?__o=",
                     "icon": "📝",
                     "id": "preinscripcion",
                     "conditional": "preinscripcion"
                 },
                 {
                     "title": "Autogestión",
-                    "url": "https:\/\/guarani.unf.edu.ar\/autogestion\/",
+                    "url": "https://guarani.unf.edu.ar/autogestion/",
                     "icon": "🔐",
                     "id": "autogestion",
                     "conditional": null
                 },
                 {
                     "title": "Aula Virtual",
-                    "url": "https:\/\/faen.ead2.unf.edu.ar\/login\/index.php",
+                    "url": "https://faen.ead2.unf.edu.ar/login/index.php",
                     "icon": "🔗",
                     "id": "1768951051946"
                 }
@@ -57,5 +57,12 @@
             "icon": "👨‍💼",
             "links": []
         }
-    ]
+    ],
+    "instagram_cefaen": "",
+    "redes_sociales": {
+        "instagram": "",
+        "facebook": "",
+        "tiktok": "",
+        "whatsapp": ""
+    }
 }

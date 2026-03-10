@@ -5,7 +5,7 @@ let allRoles = [];
 let editingUserId = null;
 let editingRoleId = null;
 
-const modules = ['noticias', 'autoridades', 'carreras', 'documentos', 'galeria', 'mensajes', 'config', 'usuarios'];
+const modules = ['noticias', 'autoridades', 'carreras', 'documentos', 'galeria', 'mensajes', 'config', 'usuarios', 'biblioteca', 'calendario', 'codigos', 'estudiantes', 'noticias_cefaen'];
 const permissionLevels = ['completo', 'solo ver', 'nada'];
 
 // ── Tabs ──────────────────────────────────────────────────────────────────────
@@ -23,13 +23,13 @@ function switchTab(tabName) {
 // ── Carga inicial ─────────────────────────────────────────────────────────────
 async function loadUsersAndRoles() {
   try {
-    const usersResponse = await authenticatedFetch(`${API_BASE}/users/index.php`);
+    const usersResponse = await authenticatedFetch(`/api/users`);
     if (usersResponse.ok) {
       allUsers = await usersResponse.json();
       renderUsersTable();
     }
 
-    const rolesResponse = await fetch(`${API_BASE}/users/index.php?action=roles`);
+    const rolesResponse = await fetch(`/api/users/roles`);
     if (rolesResponse.ok) {
       allRoles = await rolesResponse.json();
       populateRoleSelect();
@@ -94,7 +94,7 @@ async function createUser(e) {
   }
 
   try {
-    const response = await authenticatedFetch(`${API_BASE}/users/index.php`, {
+    const response = await authenticatedFetch(`/api/users`, {
       method: 'POST',
       body: JSON.stringify({ username, email, password, role }),
     });
@@ -141,7 +141,7 @@ async function editUser(userId) {
       const body = { email, role, enabled };
       if (password) body.password = password;
 
-      const response = await authenticatedFetch(`${API_BASE}/users/index.php/${userId}`, {
+      const response = await authenticatedFetch(`/api/users/${userId}`, {
         method: 'PUT',
         body: JSON.stringify(body),
       });
@@ -168,7 +168,7 @@ async function deleteUser(userId) {
   if (!confirm('¿Estás seguro de que deseas eliminar este usuario?')) return;
 
   try {
-    const response = await authenticatedFetch(`${API_BASE}/users/index.php/${userId}`, { method: 'DELETE' });
+    const response = await authenticatedFetch(`/api/users/${userId}`, { method: 'DELETE' });
 
     if (response.ok) {
       alert('Usuario eliminado exitosamente');
@@ -247,7 +247,7 @@ async function savePermissions(userId) {
   try {
     for (const module of modules) {
       const permission = document.getElementById(`perm-${module}`).value;
-      const response = await authenticatedFetch(`${API_BASE}/users/index.php/${userId}/permissions`, {
+      const response = await authenticatedFetch(`/api/users/${userId}/permissions`, {
         method: 'POST',
         body: JSON.stringify({ module, permission }),
       });
@@ -343,7 +343,7 @@ async function createRole(e) {
   });
 
   try {
-    const response = await authenticatedFetch(`${API_BASE}/users/index.php?action=roles`, {
+    const response = await authenticatedFetch(`/api/users/roles`, {
       method: 'POST',
       body: JSON.stringify({ name, description, default_permissions }),
     });
@@ -388,7 +388,7 @@ async function editRole(roleId) {
     });
 
     try {
-      const response = await authenticatedFetch(`${API_BASE}/users/index.php?action=roles/${roleId}`, {
+      const response = await authenticatedFetch(`/api/users/roles/${roleId}`, {
         method: 'PUT',
         body: JSON.stringify({ description, default_permissions }),
       });
@@ -415,7 +415,7 @@ async function deleteRole(roleId) {
   if (!confirm('¿Estás seguro de que deseas eliminar este rol?')) return;
 
   try {
-    const response = await authenticatedFetch(`${API_BASE}/users/index.php?action=roles/${roleId}`, { method: 'DELETE' });
+    const response = await authenticatedFetch(`/api/users/roles/${roleId}`, { method: 'DELETE' });
 
     if (response.ok) {
       alert('Rol eliminado exitosamente');

@@ -57,6 +57,21 @@ function getCurrentUser() {
   return userStr ? JSON.parse(userStr) : null;
 }
 
+// Refresca permisos desde el servidor y actualiza localStorage
+async function refreshCurrentUser() {
+  const token = getToken();
+  if (!token) return null;
+  try {
+    const res  = await fetch('/api/auth?action=me', {
+      headers: { 'Authorization': 'Bearer ' + token }
+    });
+    if (!res.ok) return null;
+    const user = await res.json();
+    localStorage.setItem(USER_KEY, JSON.stringify(user));
+    return user;
+  } catch(e) { return null; }
+}
+
 function isAuthenticated() {
   return !!getToken();
 }
@@ -123,7 +138,7 @@ function ensureAdminAccess() {
     window.location.replace('/login.html?redirect=admin');
     return false;
   }
-  if (!user.role || (user.role !== 'admin' && user.role !== 'superadmin')) {
+  if (!user.role || user.role === 'estudiante') {
     window.location.replace('/index.html?error=access_denied');
     return false;
   }
@@ -142,7 +157,7 @@ function setUserInfo() {
   if (usernameEl) usernameEl.textContent = user.username;
 }
 
-function updatePermissionVisibility() {
+function applyPermissionVisibility() {
   const user = getCurrentUser();
   if (!user) return;
 
@@ -160,4 +175,10 @@ function updatePermissionVisibility() {
       el.classList.add('disabled');
     }
   });
+}
+
+// Refresca permisos del servidor y luego aplica visibilidad
+async function updatePermissionVisibility() {
+  await refreshCurrentUser();
+  applyPermissionVisibility();
 }

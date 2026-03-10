@@ -3,66 +3,296 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Noticias</title>
-    <link rel="stylesheet" href="css/styles.css">
+    <title>FAEN — Facultad de Administración, Economía y Negocios</title>
+    <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        :root {
+            --bg: #0f1117; --bg2: #181c27; --bg3: #1e2333;
+            --border: rgba(255,255,255,0.08);
+            --accent: #4f8ef7; --accent2: #7c5fe6;
+            --text: #e8eaf0; --muted: #7a8099;
+            --red: #ef4444; --green: #10b981;
+            --nav-h: 60px;
+        }
+        body { font-family: 'Sora', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+        body::before {
+            content: ''; position: fixed; inset: 0; pointer-events: none;
+            background: radial-gradient(ellipse 70% 40% at 15% 0%, rgba(79,142,247,0.09) 0%, transparent 60%),
+                        radial-gradient(ellipse 50% 40% at 85% 90%, rgba(124,95,230,0.07) 0%, transparent 60%);
+        }
+
+        /* ── NAV ── */
+        nav {
+            position: sticky; top: 0; z-index: 100;
+            height: var(--nav-h);
+            background: rgba(15,17,23,0.85);
+            backdrop-filter: blur(16px);
+            border-bottom: 1px solid var(--border);
+            display: flex; align-items: center;
+            padding: 0 1.5rem; gap: 1rem;
+        }
+        .nav-logo { display: flex; align-items: center; gap: .6rem; text-decoration: none; flex-shrink: 0; }
+        .nav-logo img { width: 34px; height: 34px; border-radius: 8px; object-fit: cover; }
+        .nav-logo span { font-size: .95rem; font-weight: 700; color: var(--text); letter-spacing: -.02em; }
+        .nav-links { display: flex; align-items: center; gap: .1rem; margin-left: auto; }
+        .nav-links a {
+            color: var(--muted); text-decoration: none; font-size: .82rem; font-weight: 500;
+            padding: .4rem .75rem; border-radius: 8px; transition: color .2s, background .2s;
+        }
+        .nav-links a:hover, .nav-links a.active { color: var(--text); background: var(--bg3); }
+        .nav-links a.active { color: var(--accent); }
+
+        /* Dropdown */
+        .nav-dropdown { position: relative; }
+        .nav-dropdown > a { cursor: pointer; user-select: none; }
+        .nav-dropdown > a::after { content: ' ▾'; font-size: .7rem; opacity: .6; }
+        .dropdown-panel {
+            position: absolute; top: calc(100% + 8px); right: 0;
+            background: var(--bg2); border: 1px solid var(--border);
+            border-radius: 12px; min-width: 180px; padding: .4rem;
+            box-shadow: 0 16px 40px rgba(0,0,0,.4);
+            display: none; flex-direction: column; gap: 2px;
+            animation: dropIn .2s ease;
+        }
+        @keyframes dropIn { from { opacity:0; transform:translateY(-6px); } to { opacity:1; transform:translateY(0); } }
+        .nav-dropdown.open .dropdown-panel { display: flex; }
+        .dropdown-panel a {
+            color: var(--muted); font-size: .82rem; padding: .5rem .75rem;
+            border-radius: 8px; text-decoration: none; transition: background .15s, color .15s;
+        }
+        .dropdown-panel a:hover { background: var(--bg3); color: var(--text); }
+        .dropdown-empty { color: var(--muted); font-size: .8rem; padding: .5rem .75rem; font-style: italic; }
+
+        /* Burger */
+        .nav-burger { display: none; background: none; border: none; color: var(--muted); font-size: 1.3rem; cursor: pointer; margin-left: auto; }
+
+        /* ── HERO / CAROUSEL ── */
+        .carousel-section { padding: 1.5rem 1.5rem 0; max-width: 1100px; margin: 0 auto; }
+        .carousel-wrap { position: relative; border-radius: 16px; overflow: hidden; background: var(--bg3); border: 1px solid var(--border); }
+        .carousel-track { display: flex; transition: transform .4s cubic-bezier(.4,0,.2,1); }
+        .carousel-slide { min-width: 100%; aspect-ratio: 16/6; position: relative; }
+        .carousel-slide img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .carousel-slide .slide-placeholder {
+            width: 100%; height: 100%; display: flex; align-items: center; justify-content: center;
+            background: var(--bg3); color: var(--muted); font-size: .9rem;
+        }
+        .carousel-btn {
+            position: absolute; top: 50%; transform: translateY(-50%);
+            background: rgba(15,17,23,.7); border: 1px solid var(--border); color: var(--text);
+            width: 36px; height: 36px; border-radius: 50%; cursor: pointer; font-size: .9rem;
+            display: flex; align-items: center; justify-content: center;
+            transition: background .2s; z-index: 2;
+        }
+        .carousel-btn:hover { background: var(--bg2); }
+        .carousel-btn.prev { left: 12px; }
+        .carousel-btn.next { right: 12px; }
+        .carousel-dots { display: flex; justify-content: center; gap: 6px; padding: .75rem 0 .5rem; }
+        .carousel-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--border); cursor: pointer; transition: background .2s, transform .2s; }
+        .carousel-dot.active { background: var(--accent); transform: scale(1.3); }
+        .carousel-slide-overlay { position:absolute; bottom:0; left:0; right:0; padding:.75rem 1rem; background:linear-gradient(transparent,rgba(0,0,0,.6)); }
+        .carousel-slide-title { font-size:.9rem; font-weight:600; color:#fff; }
+        .carousel-slide-date { font-size:.72rem; color:rgba(255,255,255,.7); margin-top:.15rem; }
+
+        /* ── PREINSCRIPCIÓN BANNER ── */
+        .preinscripcion-banner {
+            display: none; margin: 1rem 1.5rem 0; max-width: 1100px; margin-left: auto; margin-right: auto;
+            background: linear-gradient(135deg, rgba(79,142,247,.15), rgba(124,95,230,.15));
+            border: 1px solid rgba(79,142,247,.3); border-radius: 12px;
+            padding: .9rem 1.25rem; align-items: center; gap: 1rem;
+        }
+        .preinscripcion-banner.visible { display: flex; }
+        .preinscripcion-banner span { flex: 1; font-size: .875rem; color: var(--text); }
+        .preinscripcion-banner a {
+            background: linear-gradient(135deg, var(--accent), var(--accent2));
+            color: #fff; text-decoration: none; padding: .5rem 1.1rem;
+            border-radius: 8px; font-size: .8rem; font-weight: 600; white-space: nowrap;
+            transition: opacity .2s;
+        }
+        .preinscripcion-banner a:hover { opacity: .85; }
+
+        /* ── LAYOUT ── */
+        .page-layout { max-width: 1100px; margin: 1.5rem auto; padding: 0 1.5rem; display: grid; grid-template-columns: 1fr 260px; gap: 1.5rem; }
+        @media (max-width: 768px) { .page-layout { grid-template-columns: 1fr; } .sidebar { display: none; } }
+
+        /* ── NOTICIAS ── */
+        .section-title { font-size: .7rem; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .1em; margin-bottom: 1rem; }
+        .news-grid { display: flex; flex-direction: column; gap: .75rem; }
+        .news-card {
+            background: var(--bg2); border: 1px solid var(--border); border-radius: 14px;
+            overflow: hidden; text-decoration: none; display: flex; align-items: stretch;
+            transition: border-color .2s, transform .2s, box-shadow .2s;
+        }
+        .news-card:hover { border-color: rgba(79,142,247,.3); transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,.3); }
+        .news-card-img { width: 120px; flex-shrink: 0; background: var(--bg3); overflow: hidden; }
+        .news-card-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .news-card-img .no-img { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; color: var(--muted); }
+        .news-card-body { padding: .9rem 1rem; flex: 1; display: flex; flex-direction: column; gap: .3rem; }
+        .news-card-date { font-size: .72rem; color: var(--muted); }
+        .news-card-title { font-size: .9rem; font-weight: 600; color: var(--text); line-height: 1.4; }
+        .news-card-excerpt { font-size: .8rem; color: var(--muted); line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+        .news-empty { text-align: center; padding: 2rem; color: var(--muted); font-size: .875rem; }
+        .news-skeleton { background: var(--bg2); border: 1px solid var(--border); border-radius: 14px; height: 90px; animation: shimmer 1.5s infinite; }
+        @keyframes shimmer { 0%,100%{opacity:.5} 50%{opacity:1} }
+
+        /* ── SIDEBAR ── */
+        .sidebar { display: flex; flex-direction: column; gap: 1rem; }
+        .sidebar-card { background: var(--bg2); border: 1px solid var(--border); border-radius: 14px; padding: 1.1rem; }
+        .sidebar-card h4 { font-size: .72rem; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .09em; margin-bottom: .75rem; }
+        .sidebar-link { display: block; color: var(--muted); text-decoration: none; font-size: .82rem; padding: .4rem 0; border-bottom: 1px solid var(--border); transition: color .2s; }
+        .sidebar-link:last-child { border-bottom: none; }
+        .sidebar-link:hover { color: var(--accent); }
+        .sidebar-btn { display: block; text-align: center; background: var(--bg3); border: 1px solid var(--border); color: var(--text); text-decoration: none; padding: .65rem; border-radius: 10px; font-size: .82rem; font-weight: 500; margin-top: .5rem; transition: border-color .2s, background .2s; }
+        .sidebar-btn:hover { border-color: var(--accent); background: rgba(79,142,247,.08); color: var(--accent); }
+
+        /* ── FOOTER ── */
+        footer { border-top: 1px solid var(--border); padding: 1.5rem; text-align: center; color: var(--muted); font-size: .78rem; margin-top: 2rem; }
+
+        /* ── MOBILE NAV ── */
+        @media (max-width: 640px) {
+            .nav-links { display: none; position: fixed; inset: var(--nav-h) 0 0; background: var(--bg); padding: 1rem; flex-direction: column; gap: .25rem; overflow-y: auto; z-index: 99; }
+            .nav-links.open { display: flex; }
+            .nav-links a { font-size: .9rem; padding: .65rem .9rem; }
+            .nav-burger { display: flex; }
+            .dropdown-panel { position: static; box-shadow: none; border: none; background: var(--bg3); margin-top: .25rem; padding: .25rem .25rem .25rem .75rem; }
+            .nav-dropdown.open .dropdown-panel { display: flex; }
+        }
+    </style>
 </head>
 <body>
-    <header>
-        <img src="images/faen.jpg" alt="Logo FAEN" class="logo">
-        <h1>Noticias</h1>
-        <button class="menu-toggle" id="menu-toggle">☰</button>
-        <nav id="navbar-menu">
-            <ul>
-                <li><a href="index.html"> Inicio</a></li>
-                <li><a href="help-guide.html"> Guía</a></li>
-                <li><a href="carreras.html"> Carreras</a></li>
-                <li><a href="autoridades.html"> Autoridades</a></li>
-                <li><a href="contacto.html"> Contacto</a></li>
-                <li class="dropdown">
-                    <a href="#" class="dropdown-toggle"> Claustro <span class="dropdown-arrow">▼</span></a>
-                    <ul class="dropdown-menu" id="claustro-dropdown">
-                        <!-- Los claustros se cargarán dinámicamente aquí -->
-                    </ul>
-                </li>
-            </ul>
-        </nav>
-    </header>
 
-    <main class="container">
-        <section class="main-content">
-            <!-- Carrusel de Fotos -->
-            <div id="carousel-container" class="carousel-container">
-                <div class="carousel-wrapper">
-                    <button class="carousel-btn carousel-prev" onclick="previousSlide()">❮</button>
-                    <div class="carousel-slides">
-                        <div id="carousel-track" class="carousel-track">
-                            <!-- Las fotos se cargarán aquí -->
-                        </div>
-                    </div>
-                    <button class="carousel-btn carousel-next" onclick="nextSlide()">❯</button>
-                </div>
-                <div class="carousel-dots" id="carousel-dots">
-                    <!-- Los puntos se generarán aquí -->
-                </div>
+<nav>
+    <a href="index.html" class="nav-logo">
+        <img src="images/faen.jpg" alt="FAEN">
+        <span>FAEN</span>
+    </a>
+    <div class="nav-links" id="nav-links">
+        <a href="index.html" class="active">Inicio</a>
+        <a href="carreras.html">Carreras</a>
+        <a href="help-guide.html">Guía</a>
+        <a href="autoridades.html">Autoridades</a>
+        <a href="contacto.html">Contacto</a>
+        <div class="nav-dropdown" id="claustro-dropdown-wrap">
+            <a href="#" id="claustro-toggle">Claustro</a>
+            <div class="dropdown-panel" id="claustro-panel">
+                <span class="dropdown-empty">Cargando...</span>
             </div>
+        </div>
+        <a href="login.html">Ingresar</a>
+    </div>
+    <button class="nav-burger" id="nav-burger">☰</button>
+</nav>
 
-            <div id="news-list" class="news-list-wrapper">
-                <!-- Las noticias se cargarán aquí desde `scripts.js` -->
-            </div>
-        </section>
-        <aside class="sidebar">
-            <h3>Secciones</h3>
-            <ul>
-                <li><a href="#">Últimas</a></li>
-                <li><a href="#">Archivadas</a></li>
-            </ul>
-        </aside>
+<div class="carousel-section">
+    <div class="carousel-wrap" id="carousel-container" style="display:none;">
+        <div class="carousel-track" id="carousel-track"></div>
+        <button class="carousel-btn prev" onclick="previousSlide()">❮</button>
+        <button class="carousel-btn next" onclick="nextSlide()">❯</button>
+    </div>
+    <div class="carousel-dots" id="carousel-dots"></div>
+</div>
+
+<div id="preinscripcion-banner" class="preinscripcion-banner">
+    <span>📋 <strong>Preinscripción abierta</strong> — Hacé click para inscribirte</span>
+    <a href="#" id="preinscripcion-link" target="_blank">Inscribirme</a>
+</div>
+
+<div class="page-layout">
+    <main>
+        <p class="section-title">Últimas noticias</p>
+        <div class="news-grid" id="news-list">
+            <div class="news-skeleton"></div>
+            <div class="news-skeleton"></div>
+            <div class="news-skeleton"></div>
+        </div>
     </main>
 
-    <footer>
-        <p>&copy; 2026 Facultad de Administración, Economía y Negocios</p>
-    </footer>
+    <aside class="sidebar">
+        <div class="sidebar-card">
+            <h4>Accesos rápidos</h4>
+            <a href="carreras.html"    class="sidebar-link">🎓 Carreras</a>
+            <a href="autoridades.html" class="sidebar-link">👔 Autoridades</a>
+            <a href="contacto.html"    class="sidebar-link">📞 Contacto</a>
+            <a href="login.html"       class="sidebar-btn">Ingresar al portal</a>
+        </div>
+    </aside>
+</div>
 
-    <script src="js/app.js"></script>
+<footer>
+    <p>&copy; 2026 Facultad de Administración, Economía y Negocios — FAEN</p>
+</footer>
+
+<script src="js/app.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', async () => {
+    // Carrusel — usa loadCarousel() de app.js
+    if (typeof loadCarousel === 'function') loadCarousel();
+
+    // Burger
+    const burger = document.getElementById('nav-burger');
+    const links  = document.getElementById('nav-links');
+    burger.addEventListener('click', () => links.classList.toggle('open'));
+
+    // Dropdown claustro
+    const toggle = document.getElementById('claustro-toggle');
+    const wrap   = document.getElementById('claustro-dropdown-wrap');
+    toggle.addEventListener('click', e => { e.preventDefault(); wrap.classList.toggle('open'); });
+    document.addEventListener('click', e => { if (!wrap.contains(e.target)) wrap.classList.remove('open'); });
+
+    // Cargar claustros en dropdown
+    try {
+        const res      = await fetch('/api/config/index.php?action=claustros');
+        const claustros = await res.json();
+        const panel     = document.getElementById('claustro-panel');
+        panel.innerHTML = '';
+        claustros.forEach(c => {
+            if (!c.links?.length) return;
+            const label = document.createElement('span');
+            label.textContent = c.icon + ' ' + c.name;
+            label.style.cssText = 'font-size:.7rem;color:var(--muted);padding:.3rem .75rem;font-weight:600;text-transform:uppercase;letter-spacing:.06em;display:block;';
+            panel.appendChild(label);
+            c.links.forEach(l => {
+                const a = document.createElement('a');
+                a.href = l.url; a.textContent = l.title; a.target = '_blank';
+                panel.appendChild(a);
+            });
+        });
+        if (!panel.children.length) panel.innerHTML = '<span class="dropdown-empty">Sin enlaces</span>';
+    } catch {}
+
+    // Preinscripción
+    try {
+        const res = await fetch('/api/config/index.php?action=preinscripcion');
+        const cfg = await res.json();
+        if (cfg.enabled) {
+            const banner = document.getElementById('preinscripcion-banner');
+            document.getElementById('preinscripcion-link').href = cfg.url || '#';
+            banner.classList.add('visible');
+        }
+    } catch {}
+
+    // Noticias
+    try {
+        const res   = await fetch('/api/news/index.php');
+        const news  = await res.json();
+        const list  = document.getElementById('news-list');
+        if (!news?.length) { list.innerHTML = '<p class="news-empty">No hay noticias publicadas aún.</p>'; return; }
+        list.innerHTML = news.slice().reverse().map(n => `
+            <a href="news.html?id=${n.id}" class="news-card">
+                <div class="news-card-img">
+                    ${n.image ? `<img src="${n.image}" alt="${n.title}" loading="lazy">` : '<div class="no-img">📰</div>'}
+                </div>
+                <div class="news-card-body">
+                    <span class="news-card-date">${n.date || ''}</span>
+                    <div class="news-card-title">${n.title}</div>
+                    <div class="news-card-excerpt">${n.description?.replace(/<[^>]*>/g,'') || ''}</div>
+                </div>
+            </a>
+        `).join('');
+    } catch {
+        document.getElementById('news-list').innerHTML = '<p class="news-empty">Error al cargar noticias.</p>';
+    }
+});
+</script>
 </body>
 </html>

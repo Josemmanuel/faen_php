@@ -3,116 +3,128 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Autoridades - FAEN</title>
-    <link rel="stylesheet" href="css/styles.css">
+    <title>Autoridades — FAEN</title>
+    <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        :root { --bg:#0f1117;--bg2:#181c27;--bg3:#1e2333;--border:rgba(255,255,255,0.08);--accent:#4f8ef7;--accent2:#7c5fe6;--text:#e8eaf0;--muted:#7a8099;--nav-h:60px; }
+        body { font-family:'Sora',sans-serif;background:var(--bg);color:var(--text);min-height:100vh; }
+        body::before { content:'';position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse 70% 40% at 15% 0%,rgba(79,142,247,0.09) 0%,transparent 60%),radial-gradient(ellipse 50% 40% at 85% 90%,rgba(124,95,230,0.07) 0%,transparent 60%); }
+        nav { position:sticky;top:0;z-index:100;height:var(--nav-h);background:rgba(15,17,23,0.85);backdrop-filter:blur(16px);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 1.5rem;gap:1rem; }
+        .nav-logo { display:flex;align-items:center;gap:.6rem;text-decoration:none;flex-shrink:0; }
+        .nav-logo img { width:34px;height:34px;border-radius:8px;object-fit:cover; }
+        .nav-logo span { font-size:.95rem;font-weight:700;color:var(--text);letter-spacing:-.02em; }
+        .nav-links { display:flex;align-items:center;gap:.1rem;margin-left:auto; }
+        .nav-links a { color:var(--muted);text-decoration:none;font-size:.82rem;font-weight:500;padding:.4rem .75rem;border-radius:8px;transition:color .2s,background .2s; }
+        .nav-links a:hover { color:var(--text);background:var(--bg3); }
+        .nav-links a.active { color:var(--accent);background:var(--bg3); }
+        .nav-dropdown { position:relative; }
+        .nav-dropdown>a { cursor:pointer;user-select:none; }
+        .nav-dropdown>a::after { content:' ▾';font-size:.7rem;opacity:.6; }
+        .dropdown-panel { position:absolute;top:calc(100% + 8px);right:0;background:var(--bg2);border:1px solid var(--border);border-radius:12px;min-width:180px;padding:.4rem;box-shadow:0 16px 40px rgba(0,0,0,.4);display:none;flex-direction:column;gap:2px; }
+        .nav-dropdown.open .dropdown-panel { display:flex; }
+        .dropdown-panel a { color:var(--muted);font-size:.82rem;padding:.5rem .75rem;border-radius:8px;text-decoration:none;transition:background .15s,color .15s; }
+        .dropdown-panel a:hover { background:var(--bg3);color:var(--text); }
+        .dropdown-label { color:var(--muted);font-size:.68rem;padding:.35rem .75rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em; }
+        .dropdown-empty { color:var(--muted);font-size:.8rem;padding:.5rem .75rem;font-style:italic; }
+        .nav-burger { display:none;background:none;border:none;color:var(--muted);font-size:1.3rem;cursor:pointer;margin-left:auto; }
+        footer { border-top:1px solid var(--border);padding:1.5rem;text-align:center;color:var(--muted);font-size:.78rem;margin-top:3rem; }
+        .container { max-width:1000px;margin:2rem auto;padding:0 1.5rem; }
+        .page-title { font-size:1.4rem;font-weight:700;letter-spacing:-.03em;margin-bottom:.35rem; }
+        .page-subtitle { font-size:.85rem;color:var(--muted);margin-bottom:2rem; }
+        @media (max-width:640px) { .nav-links { display:none;position:fixed;inset:var(--nav-h) 0 0;background:var(--bg);padding:1rem;flex-direction:column;gap:.25rem;overflow-y:auto;z-index:99; } .nav-links.open { display:flex; } .nav-links a { font-size:.9rem;padding:.65rem .9rem; } .nav-burger { display:flex; } .dropdown-panel { position:static;box-shadow:none;border:none;background:var(--bg3);margin-top:.25rem;padding:.25rem .25rem .25rem .75rem; } .nav-dropdown.open .dropdown-panel { display:flex; } }
+
+        /* Autoridades */
+        .autoridades-grid { display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:1rem; }
+        .autoridad-card { background:var(--bg2);border:1px solid var(--border);border-radius:16px;overflow:hidden;transition:border-color .2s,transform .2s; }
+        .autoridad-card:hover { border-color:rgba(79,142,247,.3);transform:translateY(-3px); }
+        .autoridad-foto { aspect-ratio:4/3;background:var(--bg3);overflow:hidden;display:flex;align-items:center;justify-content:center; }
+        .autoridad-foto img { width:100%;height:100%;object-fit:cover;display:block; }
+        .autoridad-foto-placeholder { font-size:3rem;color:var(--muted); }
+        .autoridad-info { padding:1rem; }
+        .autoridad-info h3 { font-size:.95rem;font-weight:600;margin-bottom:.25rem; }
+        .autoridad-cargo { font-size:.78rem;color:var(--accent);margin-bottom:.6rem; }
+        .autoridad-contacto { display:flex;flex-direction:column;gap:.25rem; }
+        .autoridad-contacto a { font-size:.75rem;color:var(--muted);text-decoration:none;transition:color .2s; }
+        .autoridad-contacto a:hover { color:var(--accent); }
+        .loading-msg { grid-column:1/-1;text-align:center;padding:3rem;color:var(--muted);font-size:.875rem; }
+    </style>
 </head>
 <body>
-    <header>
-        <img src="images/faen.jpg" alt="Logo FAEN" class="logo">
-        <h1>Autoridades</h1>
-        <button class="menu-toggle" id="menu-toggle">☰</button>
-        <nav id="navbar-menu">
-            <ul>
-                <li><a href="index.html"><span class="nav-icon">🏠</span> Inicio</a></li>
-                <li><a href="help-guide.html"><span class="nav-icon">❓</span> Guía</a></li>
-                <li><a href="carreras.html"><span class="nav-icon">🎓</span> Carreras</a></li>
-                <li><a href="autoridades.html"><span class="nav-icon">👔</span> Autoridades</a></li>
-                <li><a href="contacto.html"><span class="nav-icon">📞</span> Contacto</a></li>
-                <li class="dropdown">
-                    <a href="#" class="dropdown-toggle">
-                        <span class="nav-icon">📚</span> Claustro
-                        <span class="dropdown-arrow">▼</span>
-                    </a>
-                    <ul class="dropdown-menu" id="claustro-dropdown">
-                        <!-- Se carga dinámicamente con loadClaustrosInDropdown() -->
-                    </ul>
-                </li>
-            </ul>
-        </nav>
-    </header>
+<nav>
+    <a href="index.html" class="nav-logo"><img src="images/faen.jpg" alt="FAEN"><span>FAEN</span></a>
+    <div class="nav-links" id="nav-links">
+        <a href="index.html">Inicio</a>
+        <a href="carreras.html">Carreras</a>
+        <a href="help-guide.html">Guía</a>
+        <a href="autoridades.html" class="active">Autoridades</a>
+        <a href="contacto.html">Contacto</a>
+        <div class="nav-dropdown" id="claustro-dropdown-wrap">
+            <a href="#" id="claustro-toggle">Claustro</a>
+            <div class="dropdown-panel" id="claustro-panel"><span class="dropdown-empty">Cargando...</span></div>
+        </div>
+        <a href="login.html">Ingresar</a>
+    </div>
+    <button class="nav-burger" id="nav-burger">☰</button>
+</nav>
 
-    <main class="container">
-        <section class="main-content">
-            <div class="autoridades-container">
-                <h2>Autoridades de la Facultad</h2>
-                <div id="autoridades-list" class="autoridades-grid">
-                    <div class="loading" style="grid-column: 1 / -1; text-align:center; padding:40px; color:#666;">
-                        Cargando autoridades...
+<div class="container">
+    <h1 class="page-title">Autoridades</h1>
+    <p class="page-subtitle">Equipo directivo de la Facultad de Administración, Economía y Negocios</p>
+    <div class="autoridades-grid" id="autoridades-list">
+        <p class="loading-msg">Cargando autoridades...</p>
+    </div>
+</div>
+
+<footer><p>&copy; 2026 Facultad de Administración, Economía y Negocios — FAEN</p></footer>
+
+<script src="js/app.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', async () => {
+    const burger = document.getElementById('nav-burger');
+    const links  = document.getElementById('nav-links');
+    if (burger) burger.addEventListener('click', () => links.classList.toggle('open'));
+    const toggle = document.getElementById('claustro-toggle');
+    const wrap   = document.getElementById('claustro-dropdown-wrap');
+    if (toggle) {
+        toggle.addEventListener('click', e => { e.preventDefault(); wrap.classList.toggle('open'); });
+        document.addEventListener('click', e => { if (!wrap.contains(e.target)) wrap.classList.remove('open'); });
+        try {
+            const claustros = await (await fetch('/api/config/index.php?action=claustros')).json();
+            const panel = document.getElementById('claustro-panel');
+            panel.innerHTML = '';
+            claustros.forEach(c => {
+                if (!c.links?.length) return;
+                const lbl = document.createElement('span'); lbl.className='dropdown-label'; lbl.textContent=c.icon+' '+c.name; panel.appendChild(lbl);
+                c.links.forEach(l => { const a=document.createElement('a');a.href=l.url;a.textContent=l.title;a.target='_blank';panel.appendChild(a); });
+            });
+            if (!panel.children.length) panel.innerHTML='<span class="dropdown-empty">Sin enlaces</span>';
+        } catch {}
+    }
+
+    try {
+        const res = await fetch('/api/autoridades/index.php');
+        const autoridades = await res.json();
+        const list = document.getElementById('autoridades-list');
+        if (!autoridades?.length) { list.innerHTML='<p class="loading-msg">No hay autoridades registradas.</p>'; return; }
+        list.innerHTML = autoridades.map(a => `
+            <div class="autoridad-card">
+                <div class="autoridad-foto">
+                    ${a.foto ? `<img src="${a.foto}" alt="${a.nombre}" loading="lazy">` : '<div class="autoridad-foto-placeholder">👤</div>'}
+                </div>
+                <div class="autoridad-info">
+                    <h3>${a.nombre}</h3>
+                    <div class="autoridad-cargo">${a.cargo}</div>
+                    <div class="autoridad-contacto">
+                        ${a.email    ? `<a href="mailto:${a.email}">📧 ${a.email}</a>` : ''}
+                        ${a.telefono ? `<a href="tel:${a.telefono}">📱 ${a.telefono}</a>` : ''}
                     </div>
                 </div>
-            </div>
-        </section>
-    </main>
-
-    <footer>
-        <p>&copy; 2026 Facultad de Administración, Economía y Negocios</p>
-    </footer>
-
-    <script src="js/app.js"></script>
-    <script>
-        document.addEventListener('DOMContentLoaded', async () => {
-            // Cargar claustros en el navbar (igual que el resto de páginas)
-            if (typeof loadClaustrosInDropdown === 'function') {
-                await loadClaustrosInDropdown();
-            }
-
-            // Toggle menú mobile
-            const menuToggle = document.getElementById('menu-toggle');
-            const navbarMenu = document.getElementById('navbar-menu');
-            if (menuToggle && navbarMenu) {
-                menuToggle.addEventListener('click', () => {
-                    navbarMenu.classList.toggle('active');
-                });
-            }
-
-            // Dropdown claustro — toggle con click
-            const dropdownToggle = document.querySelector('.dropdown-toggle');
-            const dropdown = document.querySelector('.dropdown');
-            if (dropdownToggle && dropdown) {
-                dropdownToggle.addEventListener('click', (e) => {
-                    e.preventDefault();
-                    dropdown.classList.toggle('active');
-                });
-                document.addEventListener('click', (e) => {
-                    if (!dropdown.contains(e.target)) {
-                        dropdown.classList.remove('active');
-                    }
-                });
-            }
-
-            // Cargar autoridades
-            try {
-                const res = await fetch('/api/autoridades/index.php');
-                const autoridades = await res.json();
-                const listContainer = document.getElementById('autoridades-list');
-
-                if (!autoridades || autoridades.length === 0) {
-                    listContainer.innerHTML = '<p style="text-align:center;color:#666;grid-column:1/-1;">No hay autoridades registradas.</p>';
-                    return;
-                }
-
-                listContainer.innerHTML = autoridades.map(auth => `
-                    <div class="autoridad-card">
-                        <div class="autoridad-foto">
-                            ${auth.foto
-                                ? `<img src="${auth.foto}" alt="${auth.nombre}">`
-                                : '<div class="autoridad-foto-placeholder">👤</div>'}
-                        </div>
-                        <div class="autoridad-info">
-                            <h3>${auth.nombre}</h3>
-                            <div class="autoridad-cargo">${auth.cargo}</div>
-                            <div class="autoridad-contacto">
-                                ${auth.email    ? `<a href="mailto:${auth.email}">📧 ${auth.email}</a>` : ''}
-                                ${auth.telefono ? `<a href="tel:${auth.telefono}">📱 ${auth.telefono}</a>` : ''}
-                            </div>
-                        </div>
-                    </div>
-                `).join('');
-            } catch (error) {
-                document.getElementById('autoridades-list').innerHTML =
-                    `<div style="grid-column:1/-1;color:red;text-align:center;">Error al cargar las autoridades: ${error.message}</div>`;
-            }
-        });
-    </script>
+            </div>`).join('');
+    } catch(e) {
+        document.getElementById('autoridades-list').innerHTML = '<p class="loading-msg" style="color:var(--red);">Error al cargar las autoridades.</p>';
+    }
+});
+</script>
 </body>
 </html>

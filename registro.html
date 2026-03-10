@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registro — FAEN</title>
+    <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        :root {
+            --bg:      #0f1117;
+            --bg2:     #181c27;
+            --bg3:     #1e2333;
+            --border:  rgba(255,255,255,0.08);
+            --accent:  #4f8ef7;
+            --accent2: #7c5fe6;
+            --text:    #e8eaf0;
+            --muted:   #7a8099;
+            --red:     #ef4444;
+            --green:   #10b981;
+        }
+
+        body {
+            font-family: 'Sora', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            align-items: flex-start;
+            justify-content: center;
+            padding: 2rem 1rem;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background:
+                radial-gradient(ellipse 80% 50% at 10% 0%, rgba(79,142,247,0.10) 0%, transparent 60%),
+                radial-gradient(ellipse 60% 50% at 90% 90%, rgba(124,95,230,0.08) 0%, transparent 60%);
+            pointer-events: none;
+        }
+
+        body::after {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background-image: radial-gradient(circle, rgba(255,255,255,0.03) 1px, transparent 1px);
+            background-size: 32px 32px;
+            pointer-events: none;
+        }
+
+        .card {
+            position: relative;
+            z-index: 1;
+            background: var(--bg2);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            width: 100%;
+            max-width: 500px;
+            overflow: hidden;
+            box-shadow: 0 24px 64px rgba(0,0,0,0.4);
+            animation: slideUp .45s cubic-bezier(.16,1,.3,1) both;
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(24px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Header */
+        .card-header {
+            padding: 2rem 2rem 1.5rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: .6rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .card-header img {
+            width: 60px; height: 60px;
+            border-radius: 14px;
+            object-fit: cover;
+            border: 2px solid var(--border);
+        }
+
+        .card-header h1 { font-size: 1.1rem; font-weight: 600; }
+        .card-header p  { font-size: .8rem; color: var(--muted); }
+
+        /* Step indicator */
+        .steps {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: .5rem;
+            padding: 1.25rem 2rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .step-dot {
+            width: 28px; height: 28px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: .72rem;
+            font-weight: 600;
+            border: 2px solid var(--border);
+            color: var(--muted);
+            transition: all .3s;
+        }
+
+        .step-dot.active {
+            background: linear-gradient(135deg, var(--accent), var(--accent2));
+            border-color: transparent;
+            color: #fff;
+        }
+
+        .step-line {
+            flex: 1;
+            height: 2px;
+            background: var(--border);
+            max-width: 80px;
+            border-radius: 2px;
+            transition: background .3s;
+        }
+
+        .step-line.active { background: var(--accent); }
+
+        .step-label {
+            font-size: .7rem;
+            color: var(--muted);
+            white-space: nowrap;
+        }
+
+        /* Cuerpo */
+        .card-body { padding: 1.75rem 2rem; }
+
+        /* Mensajes */
+        .msg {
+            font-size: .82rem;
+            border-radius: 8px;
+            padding: .65rem .9rem;
+            margin-bottom: 1rem;
+            display: none;
+        }
+        .msg.error   { background: rgba(239,68,68,.12);  color: #f87171; border: 1px solid rgba(239,68,68,.2); }
+        .msg.success { background: rgba(16,185,129,.12); color: #34d399; border: 1px solid rgba(16,185,129,.2); }
+
+        /* Pasos */
+        .step { display: none; }
+        .step.active { display: block; animation: fadeIn .3s ease; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        /* Success */
+        .success-panel {
+            display: none;
+            text-align: center;
+            padding: 2rem 1rem;
+        }
+
+        .success-panel .check {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            animation: pop .4s cubic-bezier(.175,.885,.32,1.275);
+        }
+        @keyframes pop { from { transform: scale(0); } to { transform: scale(1); } }
+        .success-panel h2 { font-size: 1.1rem; margin-bottom: .5rem; }
+        .success-panel p  { font-size: .85rem; color: var(--muted); margin-bottom: 1.5rem; }
+
+        /* Código */
+        .codigo-wrap {
+            display: flex;
+            gap: .5rem;
+        }
+
+        .codigo-input {
+            flex: 1;
+            background: var(--bg3);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: .75rem 1rem;
+            color: var(--text);
+            font-family: inherit;
+            font-size: .95rem;
+            letter-spacing: .1em;
+            text-transform: uppercase;
+            outline: none;
+            transition: border-color .2s, box-shadow .2s;
+        }
+
+        .codigo-input:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(79,142,247,0.15);
+        }
+
+        .codigo-input::placeholder { color: var(--muted); text-transform: none; letter-spacing: 0; }
+
+        .codigo-badge {
+            font-size: .78rem;
+            color: var(--green);
+            background: rgba(16,185,129,.1);
+            border: 1px solid rgba(16,185,129,.2);
+            border-radius: 8px;
+            padding: .5rem .75rem;
+            margin-bottom: 1.25rem;
+            display: none;
+        }
+
+        /* Formulario */
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: .75rem;
+        }
+
+        .form-group { margin-bottom: .9rem; }
+
+        label {
+            display: block;
+            font-size: .72rem;
+            font-weight: 500;
+            color: var(--muted);
+            margin-bottom: .35rem;
+            text-transform: uppercase;
+            letter-spacing: .06em;
+        }
+
+        label span { color: var(--accent); }
+
+        input, select {
+            width: 100%;
+            background: var(--bg3);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: .7rem .9rem;
+            color: var(--text);
+            font-family: inherit;
+            font-size: .875rem;
+            outline: none;
+            transition: border-color .2s, box-shadow .2s;
+        }
+
+        input:focus, select:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(79,142,247,0.15);
+        }
+
+        input::placeholder { color: var(--muted); }
+        select { appearance: none; cursor: pointer; }
+
+        .hint {
+            font-size: .72rem;
+            color: var(--muted);
+            margin-top: .3rem;
+        }
+
+        /* Separador */
+        .sep {
+            height: 1px;
+            background: var(--border);
+            margin: 1.25rem 0;
+        }
+
+        /* Botones */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: .45rem;
+            padding: .75rem 1.25rem;
+            border-radius: 10px;
+            font-family: inherit;
+            font-size: .875rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: opacity .2s, transform .15s;
+            border: none;
+        }
+
+        .btn:hover:not(:disabled) { opacity: .88; transform: translateY(-1px); }
+        .btn:disabled { opacity: .5; cursor: not-allowed; }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--accent), var(--accent2));
+            color: #fff;
+            width: 100%;
+        }
+
+        .btn-ghost {
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--muted);
+            font-size: .8rem;
+            padding: .5rem .9rem;
+        }
+
+        .spinner {
+            width: 16px; height: 16px;
+            border: 2px solid rgba(255,255,255,.3);
+            border-top-color: #fff;
+            border-radius: 50%;
+            animation: spin .6s linear infinite;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        .footer-link {
+            text-align: center;
+            padding: 1rem 2rem 1.5rem;
+            font-size: .8rem;
+            color: var(--muted);
+            border-top: 1px solid var(--border);
+        }
+
+        .footer-link a { color: var(--accent); text-decoration: none; font-weight: 500; }
+        .footer-link a:hover { text-decoration: underline; }
+
+        @media (max-width: 480px) {
+            .form-row { grid-template-columns: 1fr; }
+            .card-body { padding: 1.5rem 1.25rem; }
+        }
+    </style>
+</head>
+<body>
+<div class="card">
+    <div class="card-header">
+        <img src="images/faen.jpg" alt="FAEN">
+        <h1>Crear cuenta de estudiante</h1>
+        <p>Necesitás un código de acceso para registrarte</p>
+    </div>
+
+    <!-- Steps -->
+    <div class="steps">
+        <div class="step-dot active" id="dot-1">1</div>
+        <div class="step-line" id="line-1"></div>
+        <span class="step-label">Código</span>
+        <div class="step-line" id="line-2"></div>
+        <div class="step-dot" id="dot-2">2</div>
+        <div class="step-line" id="line-3"></div>
+        <span class="step-label">Datos</span>
+        <div class="step-line" id="line-4"></div>
+        <div class="step-dot" id="dot-3">✓</div>
+    </div>
+
+    <div class="card-body">
+        <div id="error-box"   class="msg error"></div>
+
+        <!-- STEP 1: Código -->
+        <div class="step active" id="step-1">
+            <div class="form-group">
+                <label>Código de acceso</label>
+                <div class="codigo-wrap">
+                    <input type="text" id="input-codigo" class="codigo-input"
+                           placeholder="FAEN-XXXX-XXXX" maxlength="16">
+                    <button id="btn-validar-codigo" class="btn btn-primary" style="width:auto;white-space:nowrap;">
+                        Verificar
+                    </button>
+                </div>
+                <p class="hint">Solicitá el código a la secretaría o representante estudiantil.</p>
+            </div>
+        </div>
+
+        <!-- STEP 2: Datos -->
+        <div class="step" id="step-2">
+            <div id="codigo-badge" class="codigo-badge"></div>
+
+            <form id="registro-form">
+                <div class="form-group">
+                    <label>Nombre completo <span>*</span></label>
+                    <input type="text" id="reg-nombre" placeholder="Ej: Jorge Roberto Martínez" required>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>DNI <span>*</span></label>
+                        <input type="text" id="reg-dni" placeholder="41234567" maxlength="10" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Teléfono</label>
+                        <input type="tel" id="reg-telefono" placeholder="3704123456">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" id="reg-email" placeholder="tu@email.com">
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Carrera</label>
+                        <input type="text" id="reg-carrera" placeholder="Ej: Contador Público">
+                    </div>
+                    <div class="form-group">
+                        <label>Año que cursás</label>
+                        <select id="reg-anio">
+                            <option value="0">—</option>
+                            <option value="1">1° Año</option>
+                            <option value="2">2° Año</option>
+                            <option value="3">3° Año</option>
+                            <option value="4">4° Año</option>
+                            <option value="5">5° Año</option>
+                            <option value="6">6° Año</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="sep"></div>
+
+                <div class="form-group">
+                    <label>Nombre de usuario <span>*</span></label>
+                    <input type="text" id="reg-username" placeholder="jorge.martinez"
+                           required pattern="[a-zA-Z0-9._\-]+" autocomplete="username">
+                    <p id="username-check-msg" class="hint" style="display:none;"></p>
+                    <p class="hint">Se genera automáticamente. Podés modificarlo.</p>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Contraseña <span>*</span></label>
+                        <input type="password" id="reg-password" placeholder="Mínimo 6 caracteres" required autocomplete="new-password">
+                    </div>
+                    <div class="form-group">
+                        <label>Repetir contraseña <span>*</span></label>
+                        <input type="password" id="reg-password2" placeholder="Repetir" required autocomplete="new-password">
+                    </div>
+                </div>
+
+                <div style="display:flex;gap:.75rem;margin-top:.5rem;">
+                    <button type="button" id="btn-cambiar-codigo" class="btn btn-ghost">← Volver</button>
+                    <button type="submit" id="btn-registrar" class="btn btn-primary">Crear mi cuenta</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- STEP 3: Éxito -->
+        <div class="success-panel" id="success-box">
+            <div class="check">🎉</div>
+            <h2>¡Cuenta creada!</h2>
+            <p>Ya podés iniciar sesión con tu usuario y contraseña.</p>
+            <a href="/login.html" class="btn btn-primary" style="text-decoration:none;">Ir al login</a>
+        </div>
+    </div>
+
+    <div class="footer-link">
+        ¿Ya tenés cuenta? <a href="/login.html">Iniciar sesión</a>
+    </div>
+</div>
+
+<script>
+(function () {
+    let codigoValido = '';
+
+    const errorBox = document.getElementById('error-box');
+    const step1    = document.getElementById('step-1');
+    const step2    = document.getElementById('step-2');
+    const successBox = document.getElementById('success-box');
+
+    const dot1 = document.getElementById('dot-1');
+    const dot2 = document.getElementById('dot-2');
+    const dot3 = document.getElementById('dot-3');
+    const line1 = document.getElementById('line-1');
+    const line2 = document.getElementById('line-2');
+    const line3 = document.getElementById('line-3');
+    const line4 = document.getElementById('line-4');
+
+    function showError(msg) {
+        errorBox.textContent = msg;
+        errorBox.style.display = 'block';
+        setTimeout(() => { errorBox.style.display = 'none'; }, 5000);
+    }
+
+    function goStep(n) {
+        step1.classList.toggle('active', n === 1);
+        step2.classList.toggle('active', n === 2);
+        dot1.classList.toggle('active', n >= 1);
+        dot2.classList.toggle('active', n >= 2);
+        dot3.classList.toggle('active', n >= 3);
+        line1.classList.toggle('active', n >= 2);
+        line2.classList.toggle('active', n >= 2);
+        line3.classList.toggle('active', n >= 3);
+        line4.classList.toggle('active', n >= 3);
+        errorBox.style.display = 'none';
+    }
+
+    // Autogenerar usuario
+    function generarUsuario(nombre) {
+        const partes = nombre.trim()
+            .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+            .toLowerCase().replace(/[^a-z\s]/g, '')
+            .split(/\s+/).filter(p => p.length > 0);
+        if (!partes.length) return '';
+        if (partes.length === 1) return partes[0];
+        return partes[0] + '.' + partes[partes.length - 1];
+    }
+
+    let usuarioModificado = false;
+    let checkTimer = null;
+
+    document.getElementById('reg-username').addEventListener('input', function () {
+        usuarioModificado = true;
+        const msg = document.getElementById('username-check-msg');
+        const val = this.value.trim();
+        clearTimeout(checkTimer);
+        if (!val) { msg.style.display = 'none'; return; }
+        msg.style.display = 'block';
+        msg.style.color = 'var(--muted)';
+        msg.textContent = 'Verificando...';
+        checkTimer = setTimeout(async () => {
+            try {
+                const res  = await fetch(`/api/auth?action=check_username&username=${encodeURIComponent(val)}`);
+                const data = await res.json();
+                msg.style.color   = data.available ? 'var(--green)' : 'var(--red)';
+                msg.textContent   = data.available ? '✅ Usuario disponible' : '❌ Ese usuario ya está en uso';
+            } catch { msg.style.display = 'none'; }
+        }, 500);
+    });
+
+    document.getElementById('reg-nombre').addEventListener('input', function () {
+        if (!usuarioModificado)
+            document.getElementById('reg-username').value = generarUsuario(this.value);
+    });
+
+    // Validar código
+    document.getElementById('btn-validar-codigo').addEventListener('click', async () => {
+        const codigo = document.getElementById('input-codigo').value.trim().toUpperCase();
+        if (!codigo) { showError('Ingresá un código de acceso'); return; }
+        const btn = document.getElementById('btn-validar-codigo');
+        btn.disabled = true;
+        btn.innerHTML = '<div class="spinner"></div>';
+        try {
+            const res  = await fetch('/api/codigos/validar', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ codigo })
+            });
+            const data = await res.json();
+            if (!res.ok) { showError(data.message || 'Código inválido'); return; }
+            codigoValido = codigo;
+            const badge = document.getElementById('codigo-badge');
+            badge.textContent = `✅ Código válido: ${data.nombre}`;
+            badge.style.display = 'block';
+            goStep(2);
+        } catch { showError('Error de conexión. Intentá de nuevo.'); }
+        finally { btn.disabled = false; btn.textContent = 'Verificar'; }
+    });
+
+    document.getElementById('input-codigo').addEventListener('keydown', e => {
+        if (e.key === 'Enter') { e.preventDefault(); document.getElementById('btn-validar-codigo').click(); }
+    });
+
+    document.getElementById('btn-cambiar-codigo').addEventListener('click', () => {
+        codigoValido = ''; goStep(1);
+    });
+
+    // Submit
+    document.getElementById('registro-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const pass1 = document.getElementById('reg-password').value;
+        const pass2 = document.getElementById('reg-password2').value;
+        if (pass1 !== pass2)  { showError('Las contraseñas no coinciden'); return; }
+        if (pass1.length < 6) { showError('La contraseña debe tener al menos 6 caracteres'); return; }
+
+        const checkMsg = document.getElementById('username-check-msg');
+        if (checkMsg?.textContent.includes('ya está en uso')) {
+            showError('El nombre de usuario ya está en uso, elegí otro'); return;
+        }
+
+        const body = {
+            codigo:   codigoValido,
+            nombre:   document.getElementById('reg-nombre').value.trim(),
+            dni:      document.getElementById('reg-dni').value.trim(),
+            email:    document.getElementById('reg-email').value.trim(),
+            telefono: document.getElementById('reg-telefono').value.trim(),
+            carrera:  document.getElementById('reg-carrera').value.trim(),
+            anio:     parseInt(document.getElementById('reg-anio').value) || 0,
+            username: document.getElementById('reg-username').value.trim(),
+            password: pass1,
+        };
+
+        if (!body.nombre || !body.dni || !body.username || !body.password) {
+            showError('Completá todos los campos obligatorios (*)'); return;
+        }
+
+        const btn = document.getElementById('btn-registrar');
+        btn.disabled = true;
+        btn.innerHTML = '<div class="spinner"></div> Creando cuenta...';
+
+        try {
+            const res  = await fetch('/api/auth/register', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(body)
+            });
+            const data = await res.json();
+            if (!res.ok) { showError(data.message || 'Error al crear la cuenta'); return; }
+            step2.style.display = 'none';
+            successBox.style.display = 'block';
+            goStep(3);
+        } catch { showError('Error de conexión. Intentá de nuevo.'); }
+        finally {
+            btn.disabled = false;
+            btn.innerHTML = 'Crear mi cuenta';
+        }
+    });
+})();
+</script>
+</body>
+</html>

@@ -1,282 +1,380 @@
 <!DOCTYPE html>
 <html lang="es">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Admin - Documentos - FAEN</title>
-    <link rel="stylesheet" href="css/styles.css">
+    <title>Documentos — Panel FAEN</title>
+    <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        :root {
+            --bg:#0f1117; --bg2:#181c27; --bg3:#1e2333;
+            --border:rgba(255,255,255,0.08);
+            --accent:#4f8ef7; --accent2:#7c5fe6;
+            --text:#e8eaf0; --muted:#7a8099;
+            --red:#ef4444; --green:#10b981;
+            --nav-h:60px;
+        }
+        body { font-family:'Sora',sans-serif; background:var(--bg); color:var(--text); min-height:100vh; }
+        body::before { content:''; position:fixed; inset:0; pointer-events:none;
+            background: radial-gradient(ellipse 70% 40% at 10% 0%, rgba(79,142,247,0.08) 0%, transparent 60%),
+                        radial-gradient(ellipse 50% 40% at 90% 90%, rgba(124,95,230,0.06) 0%, transparent 60%); }
+
+        /* ── NAV ── */
+        nav { position:sticky; top:0; z-index:100; height:var(--nav-h);
+              background:rgba(15,17,23,0.9); backdrop-filter:blur(16px);
+              border-bottom:1px solid var(--border);
+              display:flex; align-items:center; padding:0 1.5rem; gap:1rem; }
+        .nav-logo { display:flex; align-items:center; gap:.6rem; text-decoration:none; }
+        .nav-logo img { width:32px; height:32px; border-radius:8px; object-fit:cover; }
+        .nav-logo span { font-size:.9rem; font-weight:700; color:var(--text); letter-spacing:-.02em; }
+        .nav-badge { font-size:.7rem; background:var(--bg3); border:1px solid var(--border); color:var(--muted); padding:.15rem .5rem; border-radius:6px; margin-left:.25rem; }
+        .nav-actions { margin-left:auto; display:flex; align-items:center; gap:.75rem; }
+        .nav-user { font-size:.8rem; color:var(--muted); }
+        .btn-nav { background:transparent; border:1px solid var(--border); color:var(--muted); padding:.35rem .75rem; border-radius:8px; font-family:inherit; font-size:.78rem; cursor:pointer; transition:border-color .2s,color .2s; text-decoration:none; display:inline-flex; align-items:center; gap:.3rem; }
+        .btn-nav:hover { border-color:var(--accent); color:var(--accent); }
+
+        /* ── LAYOUT ── */
+        .page { max-width:1000px; margin:2rem auto; padding:0 1.5rem; }
+        .page-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:1.75rem; flex-wrap:wrap; gap:1rem; }
+        .page-title { font-size:1.3rem; font-weight:700; letter-spacing:-.03em; }
+        .page-subtitle { font-size:.8rem; color:var(--muted); margin-top:.2rem; }
+
+        /* ── BOTONES ── */
+        .btn { display:inline-flex; align-items:center; gap:.4rem; padding:.65rem 1.1rem; border-radius:10px; font-family:inherit; font-size:.82rem; font-weight:600; cursor:pointer; border:none; transition:opacity .2s, transform .15s; text-decoration:none; }
+        .btn:hover:not(:disabled) { opacity:.88; transform:translateY(-1px); }
+        .btn:disabled { opacity:.5; cursor:not-allowed; }
+        .btn-primary { background:linear-gradient(135deg,var(--accent),var(--accent2)); color:#fff; }
+        .btn-ghost   { background:transparent; border:1px solid var(--border); color:var(--muted); }
+        .btn-ghost:hover { border-color:var(--accent); color:var(--accent); }
+        .btn-danger  { background:rgba(239,68,68,.15); color:#f87171; border:1px solid rgba(239,68,68,.2); }
+        .btn-danger:hover { background:rgba(239,68,68,.25); }
+        .btn-view    { background:rgba(79,142,247,.12); color:var(--accent); border:1px solid rgba(79,142,247,.2); }
+        .btn-view:hover { background:rgba(79,142,247,.22); }
+        .btn-sm { padding:.4rem .75rem; font-size:.75rem; }
+
+        /* ── TABLA ── */
+        .table-card { background:var(--bg2); border:1px solid var(--border); border-radius:16px; overflow:hidden; }
+        .table-toolbar { padding:1rem 1.25rem; border-bottom:1px solid var(--border); display:flex; align-items:center; gap:.75rem; flex-wrap:wrap; }
+        .search-input { flex:1; min-width:180px; background:var(--bg3); border:1px solid var(--border); border-radius:8px; padding:.5rem .85rem; color:var(--text); font-family:inherit; font-size:.82rem; outline:none; transition:border-color .2s; }
+        .search-input:focus { border-color:var(--accent); }
+        .search-input::placeholder { color:var(--muted); }
+        .filter-select { background:var(--bg3); border:1px solid var(--border); border-radius:8px; padding:.5rem .85rem; color:var(--text); font-family:inherit; font-size:.82rem; outline:none; cursor:pointer; }
+        table { width:100%; border-collapse:collapse; }
+        th { font-size:.7rem; font-weight:600; color:var(--muted); text-transform:uppercase; letter-spacing:.07em; padding:.75rem 1.25rem; text-align:left; border-bottom:1px solid var(--border); }
+        td { padding:.85rem 1.25rem; border-bottom:1px solid var(--border); font-size:.82rem; vertical-align:middle; }
+        tr:last-child td { border-bottom:none; }
+        tr:hover td { background:rgba(255,255,255,.02); }
+        .td-title { font-weight:600; color:var(--text); }
+        .td-desc { color:var(--muted); max-width:220px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+        .td-date { color:var(--muted); white-space:nowrap; }
+        .td-actions { display:flex; gap:.4rem; white-space:nowrap; }
+        .empty-row td { text-align:center; color:var(--muted); padding:3rem; font-size:.875rem; }
+
+        /* Category badge */
+        .cat-badge { display:inline-flex; align-items:center; gap:.3rem; font-size:.72rem; padding:.25rem .6rem; border-radius:6px; background:var(--bg3); border:1px solid var(--border); color:var(--muted); white-space:nowrap; }
+
+        /* ── MODAL ── */
+        .modal-overlay { position:fixed; inset:0; background:rgba(0,0,0,.65); backdrop-filter:blur(6px); z-index:200; display:none; align-items:center; justify-content:center; padding:1rem; }
+        .modal-overlay.active { display:flex; }
+        .modal { background:var(--bg2); border:1px solid var(--border); border-radius:20px; width:100%; max-width:480px; overflow:hidden; box-shadow:0 24px 64px rgba(0,0,0,.5); animation:modalIn .3s cubic-bezier(.16,1,.3,1); }
+        @keyframes modalIn { from{opacity:0;transform:translateY(16px)scale(.97)} to{opacity:1;transform:translateY(0)scale(1)} }
+        .modal-header { padding:1.25rem 1.5rem; border-bottom:1px solid var(--border); display:flex; align-items:center; justify-content:space-between; }
+        .modal-header h3 { font-size:.95rem; font-weight:600; }
+        .modal-close { background:none; border:none; color:var(--muted); font-size:1.2rem; cursor:pointer; padding:.2rem; transition:color .2s; }
+        .modal-close:hover { color:var(--text); }
+        .modal-body { padding:1.5rem; display:flex; flex-direction:column; gap:1rem; }
+        .modal-footer { padding:1rem 1.5rem; border-top:1px solid var(--border); display:flex; justify-content:flex-end; gap:.6rem; }
+
+        /* Formulario modal */
+        .form-group { display:flex; flex-direction:column; gap:.35rem; }
+        label { font-size:.72rem; font-weight:500; color:var(--muted); text-transform:uppercase; letter-spacing:.06em; }
+        input, select, textarea { background:var(--bg3); border:1px solid var(--border); border-radius:10px; padding:.7rem .9rem; color:var(--text); font-family:inherit; font-size:.875rem; outline:none; transition:border-color .2s,box-shadow .2s; }
+        input:focus, select:focus, textarea:focus { border-color:var(--accent); box-shadow:0 0 0 3px rgba(79,142,247,.12); }
+        input::placeholder, textarea::placeholder { color:var(--muted); }
+        textarea { resize:vertical; min-height:80px; }
+        select { appearance:none; cursor:pointer; }
+
+        /* File upload */
+        .file-upload { border:2px dashed var(--border); border-radius:10px; padding:1.25rem; text-align:center; cursor:pointer; transition:border-color .2s, background .2s; position:relative; }
+        .file-upload:hover { border-color:var(--accent); background:rgba(79,142,247,.04); }
+        .file-upload input { position:absolute; inset:0; opacity:0; cursor:pointer; width:100%; }
+        .file-upload-icon { font-size:1.5rem; margin-bottom:.4rem; }
+        .file-upload-text { font-size:.78rem; color:var(--muted); }
+        .file-upload-name { font-size:.78rem; color:var(--accent); margin-top:.3rem; font-weight:500; display:none; }
+
+        /* Alertas */
+        .msg { font-size:.8rem; border-radius:8px; padding:.6rem .9rem; display:none; }
+        .msg.success { background:rgba(16,185,129,.1); color:#34d399; border:1px solid rgba(16,185,129,.2); }
+        .msg.error   { background:rgba(239,68,68,.1);  color:#f87171; border:1px solid rgba(239,68,68,.2); }
+
+        .spinner { width:15px; height:15px; border:2px solid rgba(255,255,255,.3); border-top-color:#fff; border-radius:50%; animation:spin .6s linear infinite; display:inline-block; }
+        @keyframes spin { to { transform:rotate(360deg); } }
+
+        @media (max-width:640px) { th.hide-mobile, td.hide-mobile { display:none; } .td-actions { flex-direction:column; } }
+    </style>
 </head>
-
 <body>
-    <header>
-        <div class="header-content">
-            <h1>📄 Administración de Documentos</h1>
-            <p class="subtitle">Gestiona documentos PDF</p>
-            <button class="menu-toggle-admin" id="menu-toggle-admin">☰</button>
+
+<nav>
+    <a href="admin.html" class="nav-logo">
+        <img src="images/faen.jpg" alt="FAEN">
+        <span>FAEN</span>
+        <span class="nav-badge">Panel</span>
+    </a>
+    <div class="nav-actions">
+        <span class="nav-user" id="nav-user"></span>
+        <a href="admin.html" class="btn-nav">← Panel principal</a>
+        <a href="index.html" class="btn-nav">Ver sitio</a>
+    </div>
+</nav>
+
+<div class="page">
+    <div class="page-header">
+        <div>
+            <h1 class="page-title">📄 Documentos</h1>
+            <p class="page-subtitle">Gestioná los documentos descargables del portal</p>
         </div>
-    </header>
+        <button class="btn btn-primary" id="btn-nuevo">➕ Nuevo documento</button>
+    </div>
 
-    <main class="dashboard-container">
-        <!-- Sidebar de navegación -->
-        <aside class="dashboard-sidebar">
-            <nav class="dashboard-nav">
-                <a href="admin.html" class="nav-item">
-                    <span class="nav-icon">📋</span>
-                    <span class="nav-text">Noticias</span>
-                </a>
-                <a href="admin.html" class="nav-item">
-                    <span class="nav-icon">🖼️</span>
-                    <span class="nav-text">Galería</span>
-                </a>
-                <a href="admin-documents.html" class="nav-item active">
-                    <span class="nav-icon">📄</span>
-                    <span class="nav-text">Documentos</span>
-                </a>
-                <a href="index.html" class="nav-item">
-                    <span class="nav-icon">🏠</span>
-                    <span class="nav-text">Ver Sitio</span>
-                </a>
-            </nav>
-        </aside>
+    <div id="msg-global" class="msg" style="margin-bottom:1rem;"></div>
 
-        <!-- Contenido Principal -->
-        <div class="dashboard-content">
-            <!-- Sección de Documentos -->
-            <section class="dashboard-section active" id="section-documentos">
-                <div class="section-header">
-                    <h2>Gestionar Documentos</h2>
-                    <button id="btn-nuevo-documento" class="btn btn-primary btn-large">
-                        ➕ Nuevo Documento
-                    </button>
+    <div class="table-card">
+        <div class="table-toolbar">
+            <input type="text" class="search-input" id="search-input" placeholder="Buscar por título...">
+            <select class="filter-select" id="filter-cat">
+                <option value="">Todas las categorías</option>
+                <option value="constancias">📜 Constancias</option>
+                <option value="notas">📋 Modelo de Notas</option>
+                <option value="guias">📖 Guías de Ayuda</option>
+                <option value="otros">📁 Otros</option>
+            </select>
+        </div>
+        <table>
+            <thead>
+                <tr>
+                    <th>Título</th>
+                    <th class="hide-mobile">Categoría</th>
+                    <th class="hide-mobile">Descripción</th>
+                    <th class="hide-mobile">Fecha</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody id="docs-tbody">
+                <tr class="empty-row"><td colspan="5">Cargando documentos...</td></tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Modal nuevo documento -->
+<div class="modal-overlay" id="modal-overlay">
+    <div class="modal">
+        <div class="modal-header">
+            <h3>Nuevo documento</h3>
+            <button class="modal-close" id="modal-close">✕</button>
+        </div>
+        <form id="doc-form">
+            <div class="modal-body">
+                <div id="msg-modal" class="msg"></div>
+                <div class="form-group">
+                    <label>Título *</label>
+                    <input type="text" id="doc-title" placeholder="Ej: Constancia de alumno regular" required>
                 </div>
-
-                <!-- Modal para crear/editar documento -->
-                <div id="modal-documento" class="modal">
-                    <div class="modal-content">
-                        <div class="modal-header">
-                            <h3 id="modal-titulo">Nuevo Documento</h3>
-                            <button class="modal-close" id="modal-close">&times;</button>
-                        </div>
-                        <form id="documento-form" enctype="multipart/form-data" class="modal-form">
-                            <div class="form-group">
-                                <label for="doc-title">Título *</label>
-                                <input type="text" id="doc-title" placeholder="Ej: Constancia de Inscripción 2025"
-                                    required>
-                            </div>
-
-                            <div class="form-group">
-                                <label for="doc-category">Categoría *</label>
-                                <select id="doc-category" required>
-                                    <option value="">Seleccionar categoría</option>
-                                    <option value="constancias">📜 Constancias</option>
-                                    <option value="notas">📋 Modelo de Notas</option>
-                                    <option value="guias">📖 Guías de Ayuda</option>
-                                    <option value="otros">📁 Otros</option>
-                                </select>
-                            </div>
-
-                            <div class="form-group">
-                                <label for="doc-description">Descripción</label>
-                                <textarea id="doc-description" placeholder="Descripción del documento"
-                                    rows="4"></textarea>
-                            </div>
-
-                            <div class="form-group">
-                                <label for="doc-file">Archivo PDF *</label>
-                                <div class="file-input-wrapper">
-                                    <input type="file" id="doc-file" accept=".pdf" class="file-input" required>
-                                    <label for="doc-file" class="file-label">Seleccionar PDF</label>
-                                    <span id="file-name" class="file-name">Ningún archivo seleccionado</span>
-                                </div>
-                            </div>
-
-                            <div class="form-actions">
-                                <button type="submit" class="btn btn-success">Guardar Documento</button>
-                                <button type="button" id="form-cancel" class="btn btn-secondary">Cancelar</button>
-                            </div>
-                        </form>
+                <div class="form-group">
+                    <label>Categoría *</label>
+                    <select id="doc-category" required>
+                        <option value="">— Seleccioná —</option>
+                        <option value="constancias">📜 Constancias</option>
+                        <option value="notas">📋 Modelo de Notas</option>
+                        <option value="guias">📖 Guías de Ayuda</option>
+                        <option value="otros">📁 Otros</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Descripción</label>
+                    <textarea id="doc-description" placeholder="Descripción opcional del documento"></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Archivo PDF *</label>
+                    <div class="file-upload" id="file-drop">
+                        <input type="file" id="doc-file" accept=".pdf,.doc,.docx" required>
+                        <div class="file-upload-icon">📄</div>
+                        <div class="file-upload-text">Hacé click o arrastrá el archivo aquí</div>
+                        <div class="file-upload-name" id="file-name"></div>
                     </div>
                 </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-ghost" id="modal-cancel">Cancelar</button>
+                <button type="submit" class="btn btn-primary" id="btn-guardar">💾 Guardar</button>
+            </div>
+        </form>
+    </div>
+</div>
 
-                <!-- Tabla de documentos -->
-                <div class="table-wrapper">
-                    <table class="documentos-table">
-                        <thead>
-                            <tr>
-                                <th>Título</th>
-                                <th>Categoría</th>
-                                <th>Descripción</th>
-                                <th>Fecha</th>
-                                <th>Acciones</th>
-                            </tr>
-                        </thead>
-                        <tbody id="admin-docs-list">
-                            <tr>
-                                <td colspan="5" class="text-center">Cargando documentos...</td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
-            </section>
-        </div>
-    </main>
+<script src="js/auth.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', async () => {
+    // Auth
+    const token = localStorage.getItem('faen_auth_token');
+    if (!token) { window.location.replace('/login.html'); return; }
 
-    <script>
-        const API_BASE = '/api'; // Ruta relativa
-        let allDocuments = [];
+    const user = typeof getCurrentUser === 'function' ? getCurrentUser() : null;
+    if (user) document.getElementById('nav-user').textContent = user.username || '';
 
-        // --- CAMBIO CLAVE: Obtener el token del sistema real ---
-        const token = localStorage.getItem('token');
+    let allDocs = [];
 
-        window.addEventListener('load', () => {
-            if (!token) {
-                // Si no hay token, redirigir al login principal
-                window.location.href = 'admin.html';
-                return;
-            }
-            loadDocuments();
+    // ── Helpers ──
+    function getHeaders() {
+        return { 'Authorization': 'Bearer ' + token };
+    }
+
+    function showGlobal(msg, type = 'success') {
+        const el = document.getElementById('msg-global');
+        el.textContent = msg; el.className = 'msg ' + type; el.style.display = 'block';
+        setTimeout(() => el.style.display = 'none', 4000);
+    }
+
+    function showModalMsg(msg, type = 'error') {
+        const el = document.getElementById('msg-modal');
+        el.textContent = msg; el.className = 'msg ' + type; el.style.display = 'block';
+    }
+
+    function catLabel(cat) {
+        return {constancias:'📜 Constancias', notas:'📋 Modelo de Notas', guias:'📖 Guías', otros:'📁 Otros'}[cat] || cat || '—';
+    }
+
+    function fmtDate(d) {
+        if (!d) return '—';
+        try { return new Date(d).toLocaleDateString('es-AR', {day:'2-digit',month:'2-digit',year:'numeric'}); } catch { return d; }
+    }
+
+    // ── Render tabla ──
+    function renderTable(docs) {
+        const tbody = document.getElementById('docs-tbody');
+        if (!docs.length) {
+            tbody.innerHTML = '<tr class="empty-row"><td colspan="5">No hay documentos cargados.</td></tr>';
+            return;
+        }
+        tbody.innerHTML = docs.map(d => `
+            <tr>
+                <td class="td-title">${d.title || '—'}</td>
+                <td class="hide-mobile"><span class="cat-badge">${catLabel(d.category)}</span></td>
+                <td class="td-desc hide-mobile">${d.description || '—'}</td>
+                <td class="td-date hide-mobile">${fmtDate(d.date)}</td>
+                <td>
+                    <div class="td-actions">
+                        <a href="${d.filePath}" target="_blank" class="btn btn-view btn-sm">👁 Ver</a>
+                        <button class="btn btn-danger btn-sm" onclick="deleteDoc('${d.id}')">🗑 Eliminar</button>
+                    </div>
+                </td>
+            </tr>`).join('');
+    }
+
+    // ── Cargar documentos ──
+    async function loadDocs() {
+        try {
+            const res = await fetch('/api/documentos/index.php', { headers: getHeaders() });
+            allDocs   = await res.json();
+            applyFilters();
+        } catch {
+            document.getElementById('docs-tbody').innerHTML =
+                '<tr class="empty-row"><td colspan="5" style="color:var(--red)">Error al cargar documentos.</td></tr>';
+        }
+    }
+
+    function applyFilters() {
+        const search = document.getElementById('search-input').value.toLowerCase();
+        const cat    = document.getElementById('filter-cat').value;
+        const filtered = allDocs.filter(d => {
+            const matchSearch = !search || (d.title||'').toLowerCase().includes(search);
+            const matchCat    = !cat    || d.category === cat;
+            return matchSearch && matchCat;
         });
+        renderTable(filtered);
+    }
 
-        // Modal
-        const modal = document.getElementById('modal-documento');
-        const btnNuevo = document.getElementById('btn-nuevo-documento');
-        const btnClose = document.getElementById('modal-close');
-        const btnCancel = document.getElementById('form-cancel');
-        const form = document.getElementById('documento-form');
+    document.getElementById('search-input').addEventListener('input', applyFilters);
+    document.getElementById('filter-cat').addEventListener('change', applyFilters);
+
+    // ── Eliminar ──
+    window.deleteDoc = async (id) => {
+        if (!confirm('¿Eliminar este documento?')) return;
+        try {
+            const res = await fetch('/api/documentos/index.php?id=' + id, {
+                method: 'DELETE', headers: getHeaders()
+            });
+            if (res.ok) { showGlobal('Documento eliminado.'); loadDocs(); }
+            else showGlobal('Error al eliminar.', 'error');
+        } catch { showGlobal('Error de conexión.', 'error'); }
+    };
+
+    // ── Modal ──
+    const overlay = document.getElementById('modal-overlay');
+    const form    = document.getElementById('doc-form');
+
+    function openModal() {
+        form.reset();
+        document.getElementById('file-name').style.display = 'none';
+        document.getElementById('msg-modal').style.display = 'none';
+        overlay.classList.add('active');
+    }
+    function closeModal() { overlay.classList.remove('active'); }
+
+    document.getElementById('btn-nuevo').addEventListener('click', openModal);
+    document.getElementById('modal-close').addEventListener('click', closeModal);
+    document.getElementById('modal-cancel').addEventListener('click', closeModal);
+    overlay.addEventListener('click', e => { if (e.target === overlay) closeModal(); });
+
+    // File name display
+    document.getElementById('doc-file').addEventListener('change', function () {
+        const fn = document.getElementById('file-name');
+        fn.textContent = this.files[0]?.name || '';
+        fn.style.display = this.files[0] ? 'block' : 'none';
+    });
+
+    // ── Submit ──
+    form.addEventListener('submit', async e => {
+        e.preventDefault();
+        const btn = document.getElementById('btn-guardar');
+        btn.disabled = true;
+        btn.innerHTML = '<span class="spinner"></span> Guardando...';
+        document.getElementById('msg-modal').style.display = 'none';
+
+        const formData = new FormData();
+        formData.append('title',       document.getElementById('doc-title').value.trim());
+        formData.append('category',    document.getElementById('doc-category').value);
+        formData.append('description', document.getElementById('doc-description').value.trim());
         const fileInput = document.getElementById('doc-file');
-        const fileName = document.getElementById('file-name');
+        if (fileInput.files[0]) formData.append('file', fileInput.files[0]);
 
-        btnNuevo.addEventListener('click', () => {
-            document.getElementById('modal-titulo').textContent = 'Nuevo Documento';
-            form.reset();
-            fileName.textContent = 'Ningún archivo seleccionado';
-            modal.style.display = 'block';
-        });
-
-        btnClose.addEventListener('click', () => {
-            modal.style.display = 'none';
-        });
-
-        btnCancel.addEventListener('click', () => {
-            modal.style.display = 'none';
-        });
-
-        window.addEventListener('click', (e) => {
-            if (e.target === modal) {
-                modal.style.display = 'none';
+        try {
+            const res = await fetch('/api/documentos/index.php', {
+                method: 'POST',
+                headers: getHeaders(),
+                body: formData
+            });
+            const data = await res.json();
+            if (res.ok) {
+                closeModal();
+                showGlobal('Documento guardado correctamente. ✅');
+                loadDocs();
+            } else {
+                showModalMsg(data.message || 'Error al guardar el documento.');
             }
-        });
-
-        fileInput.addEventListener('change', (e) => {
-            fileName.textContent = e.target.files[0]?.name || 'Ningún archivo seleccionado';
-        });
-
-        form.addEventListener('submit', async (e) => {
-            e.preventDefault();
-
-            const formData = new FormData();
-            formData.append('title', document.getElementById('doc-title').value);
-            formData.append('category', document.getElementById('doc-category').value);
-            formData.append('description', document.getElementById('doc-description').value);
-            formData.append('documento', fileInput.files[0]);
-
-            try {
-                const response = await fetch(`${API_BASE}/documents`, {
-                    method: 'POST',
-                    headers: {
-                        // --- CAMBIO CLAVE: Usar Bearer Token ---
-                        'Authorization': `Bearer ${token}`
-                    },
-                    body: formData // Recuerda: NO pongas Content-Type manualmente aquí
-                });
-
-                if (response.ok) {
-                    modal.style.display = 'none';
-                    loadDocuments();
-                    form.reset();
-                } else {
-                    alert('Error al guardar: ' + response.statusText);
-                }
-            } catch (err) {
-                alert('Error: ' + err.message);
-            }
-        });
-
-        async function loadDocuments() {
-            try {
-                const response = await fetch(`${API_BASE}/documents`);
-                if (!response.ok) throw new Error('Error al cargar');
-                allDocuments = await response.json();
-                displayDocuments();
-            } catch (err) {
-                console.error('Error:', err);
-                const tbody = document.getElementById('admin-docs-list');
-                if (tbody) tbody.innerHTML = '<tr><td colspan="5">Error de conexión</td></tr>';
-            }
+        } catch {
+            showModalMsg('Error de conexión. Intentá de nuevo.');
+        } finally {
+            btn.disabled = false;
+            btn.innerHTML = '💾 Guardar';
         }
-        async function loadDocuments() {
-            try {
-                const response = await fetch(`${API_BASE}/documents`);
-                allDocuments = await response.json();
-                displayDocuments();
-            } catch (err) {
-                console.error('Error:', err);
-            }
-        }
+    });
 
-        function displayDocuments() {
-            const tbody = document.getElementById('admin-docs-list');
-            if (allDocuments.length === 0) {
-                tbody.innerHTML = '<tr><td colspan="5" class="text-center">No hay documentos</td></tr>';
-                return;
-            }
-
-            tbody.innerHTML = allDocuments.map(doc => `
-                <tr>
-                    <td><strong>${doc.title}</strong></td>
-                    <td><span class="badge">${getCategoryLabel(doc.category)}</span></td>
-                    <td>${doc.description ? doc.description.substring(0, 50) + '...' : '-'}</td>
-                    <td>${new Date(doc.uploadedAt).toLocaleDateString()}</td>
-                    <td>
-                        <a href="${doc.filePath}" target="_blank" class="btn btn-small btn-info">Ver</a>
-                        <button class="btn btn-small btn-danger" onclick="deleteDoc('${doc.id}')">Eliminar</button>
-                    </td>
-                </tr>
-            `).join('');
-        }
-
-        function getCategoryLabel(cat) {
-            const labels = {
-                constancias: '📜 Constancias',
-                notas: '📋 Modelo de Notas',
-                guias: '📖 Guías de Ayuda',
-                otros: '📁 Otros'
-            };
-            return labels[cat] || cat;
-        }
-
-        async function deleteDoc(id) {
-            if (confirm('¿Eliminar este documento?')) {
-                try {
-                    const response = await fetch(`${API_BASE}/documents/${id}`, {
-                        method: 'DELETE',
-                        headers: {
-                            // --- CAMBIO CLAVE: Usar Bearer Token ---
-                            'Authorization': `Bearer ${token}`
-                        }
-                    });
-                    if (response.ok) {
-                        loadDocuments();
-                    } else {
-                        alert('No tienes permiso para eliminar');
-                    }
-                } catch (err) {
-                    alert('Error: ' + err.message);
-                }
-            }
-        }
-    </script>
+    // ── Init ──
+    loadDocs();
+});
+</script>
 </body>
-
 </html>

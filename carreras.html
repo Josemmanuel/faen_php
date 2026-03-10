@@ -3,284 +3,202 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Carreras - FAEN</title>
-    <link rel="stylesheet" href="css/styles.css">
+    <title>Carreras — FAEN</title>
+    <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        :root { --bg:#0f1117;--bg2:#181c27;--bg3:#1e2333;--border:rgba(255,255,255,0.08);--accent:#4f8ef7;--accent2:#7c5fe6;--text:#e8eaf0;--muted:#7a8099;--nav-h:60px; }
+        body { font-family:'Sora',sans-serif;background:var(--bg);color:var(--text);min-height:100vh; }
+        body::before { content:'';position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse 70% 40% at 15% 0%,rgba(79,142,247,0.09) 0%,transparent 60%),radial-gradient(ellipse 50% 40% at 85% 90%,rgba(124,95,230,0.07) 0%,transparent 60%); }
+        nav { position:sticky;top:0;z-index:100;height:var(--nav-h);background:rgba(15,17,23,0.85);backdrop-filter:blur(16px);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 1.5rem;gap:1rem; }
+        .nav-logo { display:flex;align-items:center;gap:.6rem;text-decoration:none;flex-shrink:0; }
+        .nav-logo img { width:34px;height:34px;border-radius:8px;object-fit:cover; }
+        .nav-logo span { font-size:.95rem;font-weight:700;color:var(--text);letter-spacing:-.02em; }
+        .nav-links { display:flex;align-items:center;gap:.1rem;margin-left:auto; }
+        .nav-links a { color:var(--muted);text-decoration:none;font-size:.82rem;font-weight:500;padding:.4rem .75rem;border-radius:8px;transition:color .2s,background .2s; }
+        .nav-links a:hover { color:var(--text);background:var(--bg3); }
+        .nav-links a.active { color:var(--accent);background:var(--bg3); }
+        .nav-dropdown { position:relative; }
+        .nav-dropdown>a { cursor:pointer;user-select:none; }
+        .nav-dropdown>a::after { content:' ▾';font-size:.7rem;opacity:.6; }
+        .dropdown-panel { position:absolute;top:calc(100% + 8px);right:0;background:var(--bg2);border:1px solid var(--border);border-radius:12px;min-width:180px;padding:.4rem;box-shadow:0 16px 40px rgba(0,0,0,.4);display:none;flex-direction:column;gap:2px; }
+        .nav-dropdown.open .dropdown-panel { display:flex; }
+        .dropdown-panel a { color:var(--muted);font-size:.82rem;padding:.5rem .75rem;border-radius:8px;text-decoration:none;transition:background .15s,color .15s; }
+        .dropdown-panel a:hover { background:var(--bg3);color:var(--text); }
+        .dropdown-label { color:var(--muted);font-size:.68rem;padding:.35rem .75rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em; }
+        .dropdown-empty { color:var(--muted);font-size:.8rem;padding:.5rem .75rem;font-style:italic; }
+        .nav-burger { display:none;background:none;border:none;color:var(--muted);font-size:1.3rem;cursor:pointer;margin-left:auto; }
+        footer { border-top:1px solid var(--border);padding:1.5rem;text-align:center;color:var(--muted);font-size:.78rem;margin-top:3rem; }
+        .container { max-width:1000px;margin:2rem auto;padding:0 1.5rem; }
+        .page-title { font-size:1.4rem;font-weight:700;letter-spacing:-.03em;margin-bottom:.35rem; }
+        .page-subtitle { font-size:.85rem;color:var(--muted);margin-bottom:2rem; }
+        @media (max-width:640px) { .nav-links { display:none;position:fixed;inset:var(--nav-h) 0 0;background:var(--bg);padding:1rem;flex-direction:column;gap:.25rem;overflow-y:auto;z-index:99; } .nav-links.open { display:flex; } .nav-links a { font-size:.9rem;padding:.65rem .9rem; } .nav-burger { display:flex; } .dropdown-panel { position:static;box-shadow:none;border:none;background:var(--bg3);margin-top:.25rem;padding:.25rem .25rem .25rem .75rem; } .nav-dropdown.open .dropdown-panel { display:flex; } }
+
+        /* Categorías */
+        .categoria-section { margin-bottom: 2.5rem; }
+        .categoria-title { font-size:.72rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;margin-bottom:1rem;padding-bottom:.5rem;border-bottom:1px solid var(--border); }
+        .carreras-grid { display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:1rem; }
+        .carrera-card { background:var(--bg2);border:1px solid var(--border);border-radius:14px;overflow:hidden;cursor:pointer;transition:border-color .2s,transform .2s,box-shadow .2s; }
+        .carrera-card:hover { border-color:rgba(79,142,247,.35);transform:translateY(-3px);box-shadow:0 8px 24px rgba(0,0,0,.3); }
+        .carrera-card-img { height:130px;background:var(--bg3);overflow:hidden;position:relative; }
+        .carrera-card-img img { width:100%;height:100%;object-fit:cover;display:block; }
+        .carrera-card-img .no-img { width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:2.5rem;color:var(--muted); }
+        .carrera-card-body { padding:1rem; }
+        .carrera-code { font-size:.68rem;color:var(--accent);font-weight:600;letter-spacing:.06em;text-transform:uppercase;margin-bottom:.3rem;display:block; }
+        .carrera-title { font-size:.9rem;font-weight:600;margin-bottom:.4rem;line-height:1.4; }
+        .carrera-desc { font-size:.78rem;color:var(--muted);line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden; }
+        .carrera-duration { margin-top:.6rem;font-size:.75rem;color:var(--muted);display:flex;align-items:center;gap:.3rem; }
+        .empty-msg { grid-column:1/-1;text-align:center;padding:2.5rem;color:var(--muted);font-size:.875rem; }
+
+        /* Modal */
+        .modal-overlay { position:fixed;inset:0;background:rgba(0,0,0,.7);backdrop-filter:blur(6px);z-index:200;display:none;align-items:center;justify-content:center;padding:1rem; }
+        .modal-overlay.active { display:flex; }
+        .modal { background:var(--bg2);border:1px solid var(--border);border-radius:20px;width:100%;max-width:600px;max-height:90vh;display:flex;flex-direction:column;overflow:hidden;animation:modalIn .3s cubic-bezier(.16,1,.3,1); }
+        @keyframes modalIn { from{opacity:0;transform:scale(.95)} to{opacity:1;transform:scale(1)} }
+        .modal-header { padding:1.25rem 1.5rem;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between; }
+        .modal-header h2 { font-size:1rem;font-weight:600; }
+        .modal-close { background:none;border:none;color:var(--muted);font-size:1.3rem;cursor:pointer;padding:.25rem;transition:color .2s; }
+        .modal-close:hover { color:var(--text); }
+        .modal-body { overflow-y:auto;padding:1.5rem; }
+        .modal-img { width:100%;aspect-ratio:16/7;object-fit:cover;border-radius:10px;margin-bottom:1.25rem; }
+        .modal-meta { display:flex;flex-wrap:wrap;gap:.5rem;margin-bottom:1.25rem; }
+        .modal-tag { background:var(--bg3);border:1px solid var(--border);border-radius:6px;padding:.3rem .7rem;font-size:.75rem;color:var(--muted); }
+        .modal-tag span { color:var(--text); }
+        .modal-desc { font-size:.875rem;color:var(--muted);line-height:1.7; }
+        .modal-desc h4 { color:var(--text);font-size:.85rem;margin:1.25rem 0 .5rem; }
+        .btn-download { display:inline-flex;align-items:center;gap:.4rem;margin-top:1.25rem;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;text-decoration:none;padding:.65rem 1.25rem;border-radius:10px;font-size:.82rem;font-weight:600;transition:opacity .2s; }
+        .btn-download:hover { opacity:.85; }
+    </style>
 </head>
 <body>
-    <header>
-        <img src="images/faen.jpg" alt="Logo FAEN" class="logo">
-        <h1>Carreras</h1>
-        <button class="menu-toggle" id="menu-toggle">☰</button>
-       <nav id="navbar-menu">
-            <ul>
-                <li><a href="index.html"><span class="nav-icon">🏠</span> Inicio</a></li>
-                <li><a href="help-guide.html"><span class="nav-icon">❓</span> Guía</a></li>
-                <li><a href="carreras.html"><span class="nav-icon">🎓</span> Carreras</a></li>
-                <li><a href="autoridades.html"><span class="nav-icon">👔</span> Autoridades</a></li>
-                <li><a href="contacto.html"><span class="nav-icon">📞</span> Contacto</a></li>
-                <li class="dropdown">
-                    <a href="#" class="dropdown-toggle"><span class="nav-icon">📚</span> Claustro <span class="dropdown-arrow">▼</span></a>
-                    <ul class="dropdown-menu" id="claustro-dropdown">
-                        <!-- Los claustros se cargarán dinámicamente aquí -->
-                    </ul>
-                </li>
-            </ul>
-        </nav>
-    </header>
-
-    <main class="container">
-        <section class="carreras-container">
-            <h2>📚 Programas Académicos</h2>
-            
-            <div id="carreras-grid-container">
-                <!-- Carreras de Grado -->
-                <div id="categoria-grado" style="display: none;">
-                    <h3 style="border-bottom: 2px solid rgba(25, 55, 109, 0.6); padding-bottom: 10px; margin-top: 30px; margin-bottom: 20px; color: #333;">🎓 Carreras de Grado</h3>
-                    <div id="carreras-grado" class="carreras-grid">
-                        <div class="empty-message">
-                            <p>No hay carreras de grado disponibles</p>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Carreras de Posgrado -->
-                <div id="categoria-posgrado" style="display: none;">
-                    <h3 style="border-bottom: 2px solid rgba(25, 55, 109, 0.6); padding-bottom: 10px; margin-top: 30px; margin-bottom: 20px; color: #333;">📖 Carreras de Posgrado</h3>
-                    <div id="carreras-posgrado" class="carreras-grid">
-                        <div class="empty-message">
-                            <p>No hay carreras de posgrado disponibles</p>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Cursos o Charlas -->
-                <div id="categoria-cursos" style="display: none;">
-                    <h3 style="border-bottom: 2px solid rgba(25, 55, 109, 0.6); padding-bottom: 10px; margin-top: 30px; margin-bottom: 20px; color: #333;">💡 Cursos o Charlas</h3>
-                    <div id="carreras-cursos" class="carreras-grid">
-                        <div class="empty-message">
-                            <p>No hay cursos o charlas disponibles</p>
-                        </div>
-                    </div>
-                </div>
-
-                <div id="carreras-loading" class="empty-message" style="grid-column: 1 / -1;">
-                    <div class="empty-message-icon">⏳</div>
-                    <p>Cargando carreras...</p>
-                </div>
-            </div>
-        </section>
-
-        <!-- Modal para ver detalle de carrera -->
-        <div id="modal-detalle-carrera" class="modal">
-            <div class="modal-content" style="max-width: 800px; max-height: 90vh; overflow-y: auto;">
-                <div class="modal-header">
-                    <h3 id="detalle-titulo"></h3>
-                    <button class="modal-close" id="modal-detalle-close">&times;</button>
-                </div>
-                <div id="detalle-contenido" class="modal-form">
-                    <!-- Se llena con JavaScript -->
-                </div>
-            </div>
+<nav>
+    <a href="index.html" class="nav-logo"><img src="images/faen.jpg" alt="FAEN"><span>FAEN</span></a>
+    <div class="nav-links" id="nav-links">
+        <a href="index.html">Inicio</a>
+        <a href="carreras.html" class="active">Carreras</a>
+        <a href="help-guide.html">Guía</a>
+        <a href="autoridades.html">Autoridades</a>
+        <a href="contacto.html">Contacto</a>
+        <div class="nav-dropdown" id="claustro-dropdown-wrap">
+            <a href="#" id="claustro-toggle">Claustro</a>
+            <div class="dropdown-panel" id="claustro-panel"><span class="dropdown-empty">Cargando...</span></div>
         </div>
-    </main>
+        <a href="login.html">Ingresar</a>
+    </div>
+    <button class="nav-burger" id="nav-burger">☰</button>
+</nav>
 
-    <footer>
-        <p>&copy; 2026 Facultad de Administración, Economía y Negocios</p>
-    </footer>
+<div class="container">
+    <h1 class="page-title">Carreras</h1>
+    <p class="page-subtitle">Oferta académica de la Facultad de Administración, Economía y Negocios</p>
 
-    <script src="js/app.js"></script>
-    <script>
-        // Cargar carreras cuando se cargue la página
-        document.addEventListener('DOMContentLoaded', () => {
-            loadPublicCarreras();
-            setupDetalleModal();
-        });
+    <div id="categoria-grado" class="categoria-section" style="display:none">
+        <p class="categoria-title">🎓 Carreras de Grado</p>
+        <div class="carreras-grid" id="carreras-grado"></div>
+    </div>
+    <div id="categoria-posgrado" class="categoria-section" style="display:none">
+        <p class="categoria-title">📚 Posgrado</p>
+        <div class="carreras-grid" id="carreras-posgrado"></div>
+    </div>
+    <div id="categoria-cursos" class="categoria-section" style="display:none">
+        <p class="categoria-title">📖 Cursos y Charlas</p>
+        <div class="carreras-grid" id="carreras-cursos"></div>
+    </div>
+    <div id="loading-msg" style="text-align:center;padding:3rem;color:var(--muted);font-size:.875rem;">Cargando carreras...</div>
+</div>
 
-        let carrerasData = [];
+<!-- Modal -->
+<div class="modal-overlay" id="modal-carrera">
+    <div class="modal">
+        <div class="modal-header">
+            <h2 id="modal-titulo">Carrera</h2>
+            <button class="modal-close" id="modal-close">✕</button>
+        </div>
+        <div class="modal-body" id="modal-body"></div>
+    </div>
+</div>
 
-        async function loadPublicCarreras() {
-            const loadingDiv = document.getElementById('carreras-loading');
-            
-            try {
-                const res = await fetch('/api/carreras/index.php');
-                carrerasData = await res.json();
-                
-                // Agrupar carreras por categoría
-                const categorias = {
-                    grado: [],
-                    posgrado: [],
-                    cursos: []
-                };
+<footer><p>&copy; 2026 Facultad de Administración, Economía y Negocios — FAEN</p></footer>
+<script src="js/app.js"></script>
+<script>
+function esc(t) { return String(t).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[m])); }
 
-                carrerasData.forEach(carrera => {
-                    const cat = carrera.category || 'grado';
-                    if (categorias[cat]) {
-                        categorias[cat].push(carrera);
-                    }
-                });
+function renderCards(data, containerId) {
+    const el = document.getElementById(containerId);
+    if (!el) return;
+    el.innerHTML = data.map(c => `
+        <div class="carrera-card" onclick="openModal(${JSON.stringify(c).replace(/"/g,'&quot;')})">
+            <div class="carrera-card-img">
+                ${c.foto ? `<img src="${c.foto}" alt="${esc(c.title)}" loading="lazy">` : '<div class="no-img">🎓</div>'}
+            </div>
+            <div class="carrera-card-body">
+                <span class="carrera-code">${esc(c.code||'')}</span>
+                <div class="carrera-title">${esc(c.title||'')}</div>
+                <div class="carrera-desc">${esc(c.description||'')}</div>
+                <div class="carrera-duration">⏱️ ${c.duration||1} ${(c.duration||1)===1?'año':'años'}</div>
+            </div>
+        </div>`).join('');
+}
 
-                // Mostrar u ocultar secciones según si tienen carreras
-                mostrarSeccionCarreras('grado', categorias.grado);
-                mostrarSeccionCarreras('posgrado', categorias.posgrado);
-                mostrarSeccionCarreras('cursos', categorias.cursos);
+function openModal(carrera) {
+    document.getElementById('modal-titulo').textContent = carrera.title || '';
+    const catMap = {grado:'Carrera de Grado',posgrado:'Posgrado',cursos:'Cursos y Charlas'};
+    let html = '';
+    if (carrera.foto) html += `<img class="modal-img" src="${carrera.foto}" alt="${esc(carrera.title)}">`;
+    html += `<div class="modal-meta">
+        <div class="modal-tag">Código: <span>${esc(carrera.code||'')}</span></div>
+        <div class="modal-tag">Categoría: <span>${esc(catMap[carrera.category]||carrera.category||'')}</span></div>
+        <div class="modal-tag">Duración: <span>${carrera.duration||1} año(s)</span></div>
+    </div>
+    <div class="modal-desc">
+        <h4>Descripción</h4>
+        <p>${(carrera.fullDescription||carrera.description||'').replace(/\n/g,'<br>')}</p>
+    </div>`;
+    if (carrera.documento) html += `<a class="btn-download" href="${carrera.documento}" download>📥 Descargar Plan de Carrera</a>`;
+    document.getElementById('modal-body').innerHTML = html;
+    document.getElementById('modal-carrera').classList.add('active');
+}
 
-                // Ocultar el mensaje de carga
-                if (loadingDiv) loadingDiv.style.display = 'none';
-
-                // Si no hay carreras en ninguna categoría, mostrar mensaje
-                if (carrerasData.length === 0) {
-                    const container = document.getElementById('carreras-grid-container');
-                    container.innerHTML = `
-                        <div class="empty-message" style="grid-column: 1 / -1;">
-                            <div class="empty-message-icon">📋</div>
-                            <p>No hay carreras disponibles en este momento</p>
-                        </div>
-                    `;
-                }
-
-            } catch (err) {
-                console.error('Error cargando carreras:', err);
-                const container = document.getElementById('carreras-grid-container');
-                container.innerHTML = `
-                    <div class="empty-message" style="grid-column: 1 / -1;">
-                        <div class="empty-message-icon">⚠️</div>
-                        <p>Error al cargar las carreras</p>
-                    </div>
-                `;
-            }
-        }
-
-        function mostrarSeccionCarreras(categoria, carreras) {
-            const seccionDiv = document.getElementById('categoria-' + categoria);
-            const gridDiv = document.getElementById('carreras-' + categoria);
-            
-            if (!carreras || carreras.length === 0) {
-                seccionDiv.style.display = 'none';
-                return;
-            }
-
-            seccionDiv.style.display = 'block';
-            gridDiv.innerHTML = '';
-
-            carreras.forEach(carrera => {
-                const card = document.createElement('div');
-                card.className = 'carrera-card';
-                
-                const title = escapeHtml(carrera.title || 'Sin título');
-                const code = escapeHtml(carrera.code || '');
-                const description = escapeHtml(carrera.description || '');
-                const duration = carrera.duration || 1;
-
-                // Truncar descripción a 150 caracteres para la tarjeta
-                const descriptionPreview = description.length > 150 
-                    ? description.substring(0, 150) + '...' 
-                    : description;
-
-                card.innerHTML = `
-                    <div class="carrera-header" style="cursor: pointer;">
-                        <h3>${title}</h3>
-                        <span class="carrera-code">${code}</span>
-                    </div>
-                    <div class="carrera-content" style="cursor: pointer;">
-                        <p class="carrera-description">${descriptionPreview}</p>
-                        <div class="carrera-duration">
-                            <span class="carrera-duration-icon">⏱️</span>
-                            <span>${duration} ${duration === 1 ? 'año' : 'años'}</span>
-                        </div>
-                `;
-
-                // Agregar evento para abrir modal
-                card.querySelectorAll('.carrera-header, .carrera-content').forEach(el => {
-                    el.addEventListener('click', () => {
-                        mostrarDetalleCarrera(carrera);
-                    });
-                });
-                
-                gridDiv.appendChild(card);
+document.addEventListener('DOMContentLoaded', async () => {
+    const burger = document.getElementById('nav-burger');
+    const links  = document.getElementById('nav-links');
+    if (burger) burger.addEventListener('click', () => links.classList.toggle('open'));
+    const toggle = document.getElementById('claustro-toggle');
+    const wrap   = document.getElementById('claustro-dropdown-wrap');
+    if (toggle) {
+        toggle.addEventListener('click', e => { e.preventDefault(); wrap.classList.toggle('open'); });
+        document.addEventListener('click', e => { if (!wrap.contains(e.target)) wrap.classList.remove('open'); });
+        try {
+            const claustros = await (await fetch('/api/config/index.php?action=claustros')).json();
+            const panel = document.getElementById('claustro-panel'); panel.innerHTML='';
+            claustros.forEach(c => {
+                if (!c.links?.length) return;
+                const lbl=document.createElement('span');lbl.className='dropdown-label';lbl.textContent=c.icon+' '+c.name;panel.appendChild(lbl);
+                c.links.forEach(l => { const a=document.createElement('a');a.href=l.url;a.textContent=l.title;a.target='_blank';panel.appendChild(a); });
             });
-        }
+            if (!panel.children.length) panel.innerHTML='<span class="dropdown-empty">Sin enlaces</span>';
+        } catch {}
+    }
 
-        function setupDetalleModal() {
-            const modalDetalle = document.getElementById('modal-detalle-carrera');
-            const modalClose = document.getElementById('modal-detalle-close');
+    document.getElementById('modal-close').addEventListener('click', () => document.getElementById('modal-carrera').classList.remove('active'));
+    document.getElementById('modal-carrera').addEventListener('click', e => { if (e.target.id==='modal-carrera') e.target.classList.remove('active'); });
 
-            if (modalClose) {
-                modalClose.addEventListener('click', () => {
-                    modalDetalle.classList.remove('active');
-                });
-            }
-
-            if (modalDetalle) {
-                modalDetalle.addEventListener('click', (e) => {
-                    if (e.target === modalDetalle) {
-                        modalDetalle.classList.remove('active');
-                    }
-                });
-            }
-        }
-
-        function mostrarDetalleCarrera(carrera) {
-            const modal = document.getElementById('modal-detalle-carrera');
-            const titulo = document.getElementById('detalle-titulo');
-            const contenido = document.getElementById('detalle-contenido');
-
-            titulo.textContent = escapeHtml(carrera.title || 'Sin título');
-
-            let html = '<div style="padding: 20px;">';
-            
-            // Mostrar foto si existe
-            if (carrera.foto) {
-                html += '<div style="text-align: center; margin-bottom: 20px;">';
-                html += '<img src="' + carrera.foto + '" style="max-width: 300px; max-height: 300px; border-radius: 8px;" alt="' + escapeHtml(carrera.title) + '">';
-                html += '</div>';
-            }
-
-            // Código, categoría y duración
-            const categoryMap = {
-                'grado': 'Carrera de Grado',
-                'posgrado': 'Carrera de Posgrado',
-                'cursos': 'Cursos o Charlas'
-            };
-            const categoryName = categoryMap[carrera.category] || carrera.category || 'Carrera de Grado';
-
-            html += '<div style="display: flex; gap: 20px; margin-bottom: 20px; flex-wrap: wrap;">';
-            html += '<div><strong>Código:</strong> <code>' + escapeHtml(carrera.code || '') + '</code></div>';
-            html += '<div><strong>Categoría:</strong> ' + escapeHtml(categoryName) + '</div>';
-            html += '<div><strong>Duración:</strong> ' + (carrera.duration || 1) + ' años</div>';
-            html += '</div>';
-
-            // Descripción completa
-            html += '<div style="margin-bottom: 20px;">';
-            html += '<h4>Descripción</h4>';
-            html += '<p>' + (carrera.fullDescription || carrera.description || '').replace(/\n/g, '<br>') + '</p>';
-            html += '</div>';
-
-            // Botón para descargar documento
-            if (carrera.documento) {
-                html += '<div style="text-align: center; margin-top: 30px; padding-top: 20px; border-top: 1px solid #ddd;">';
-                html += '<a href="' + carrera.documento + '" download="plan-carrera-' + escapeHtml(carrera.code) + '.pdf" class="btn btn-primary" style="display: inline-block; padding: 10px 20px; background: rgba(25, 55, 109, 0.8); color: white; text-decoration: none; border-radius: 4px; cursor: pointer;">';
-                html += '📥 Descargar Plan de Carrera';
-                html += '</a>';
-                html += '</div>';
-            }
-
-            html += '</div>';
-
-            contenido.innerHTML = html;
-            modal.classList.add('active');
-        }
-
-        // Función para escapar HTML y prevenir XSS
-        function escapeHtml(text) {
-            const map = {
-                '&': '&amp;',
-                '<': '&lt;',
-                '>': '&gt;',
-                '"': '&quot;',
-                "'": '&#039;'
-            };
-            return text.replace(/[&<>"']/g, m => map[m]);
-        }
-    </script>
+    try {
+        const carreras = await (await fetch('/api/carreras/index.php')).json();
+        document.getElementById('loading-msg').style.display = 'none';
+        const grupos = {grado:[],posgrado:[],cursos:[]};
+        carreras.forEach(c => { const g=c.category||'grado'; if(grupos[g]) grupos[g].push(c); else grupos.grado.push(c); });
+        Object.entries(grupos).forEach(([cat,items]) => {
+            if (!items.length) return;
+            document.getElementById('categoria-'+cat).style.display='block';
+            renderCards(items,'carreras-'+cat);
+        });
+        if (!carreras.length) document.getElementById('loading-msg').innerHTML='<p style="color:var(--muted)">No hay carreras disponibles.</p>',document.getElementById('loading-msg').style.display='block';
+    } catch {
+        document.getElementById('loading-msg').innerHTML='<p style="color:var(--red)">Error al cargar las carreras.</p>';
+        document.getElementById('loading-msg').style.display='block';
+    }
+});
+</script>
 </body>
 </html>

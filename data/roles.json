@@ -11,7 +11,12 @@
       "galeria": "completo",
       "mensajes": "completo",
       "config": "completo",
-      "usuarios": "completo"
+      "usuarios": "completo",
+      "biblioteca": "completo",
+      "calendario": "completo",
+      "codigos": "completo",
+      "estudiantes": "completo",
+      "noticias_cefaen": "completo"
     }
   },
   {
@@ -26,7 +31,12 @@
       "galeria": "completo",
       "mensajes": "solo ver",
       "config": "solo ver",
-      "usuarios": "nada"
+      "usuarios": "nada",
+      "biblioteca": "nada",
+      "calendario": "nada",
+      "codigos": "nada",
+      "estudiantes": "nada",
+      "noticias_cefaen": "nada"
     }
   },
   {
@@ -41,7 +51,12 @@
       "galeria": "completo",
       "mensajes": "completo",
       "config": "solo ver",
-      "usuarios": "nada"
+      "usuarios": "nada",
+      "biblioteca": "nada",
+      "calendario": "nada",
+      "codigos": "nada",
+      "estudiantes": "nada",
+      "noticias_cefaen": "nada"
     }
   },
   {
@@ -49,14 +64,39 @@
     "name": "viewer",
     "description": "Solo lectura",
     "default_permissions": {
-      "noticias": "solo ver",
-      "autoridades": "solo ver",
-      "carreras": "solo ver",
-      "documentos": "solo ver",
-      "galeria": "solo ver",
-      "mensajes": "solo ver",
-      "config": "solo ver",
-      "usuarios": "nada"
+      "noticias": "nada",
+      "autoridades": "nada",
+      "carreras": "nada",
+      "documentos": "nada",
+      "galeria": "nada",
+      "mensajes": "nada",
+      "config": "nada",
+      "usuarios": "nada",
+      "biblioteca": "nada",
+      "calendario": "nada",
+      "codigos": "nada",
+      "estudiantes": "nada",
+      "noticias_cefaen": "nada"
+    }
+  },
+  {
+    "id": "role_representante",
+    "name": "representante",
+    "description": "Representante Estudiantil — gestiona biblioteca y calendario académico",
+    "default_permissions": {
+      "noticias": "nada",
+      "autoridades": "nada",
+      "carreras": "nada",
+      "documentos": "nada",
+      "galeria": "nada",
+      "mensajes": "nada",
+      "config": "nada",
+      "usuarios": "nada",
+      "biblioteca": "completo",
+      "calendario": "completo",
+      "codigos": "completo",
+      "estudiantes": "completo",
+      "noticias_cefaen": "completo"
     }
   }
 ]

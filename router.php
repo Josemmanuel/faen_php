@@ -123,6 +123,69 @@ if (preg_match('#^/api/(news|carreras|autoridades|galeria|documentos|mensajes)/?
     exit();
 }
 
+
+// ─── Noticias CEFAEN ─────────────────────────────────────────────
+if (preg_match('#^/api/noticias_cefaen/([^/]+)/?$#', $uri, $m)) {
+    $_GET['id'] = $m[1];
+    require __DIR__ . '/api/noticias_cefaen/index.php';
+    exit();
+}
+if (preg_match('#^/api/noticias_cefaen/?$#', $uri)) {
+    require __DIR__ . '/api/noticias_cefaen/index.php';
+    exit();
+}
+
+// ─── Códigos de Acceso ──────────────────────────────────────────
+
+if (preg_match('#^/api/codigos/validar/?$#', $uri)) {
+    $_GET['action'] = 'validar';
+    require __DIR__ . '/api/codigos/index.php';
+    exit();
+}
+if (preg_match('#^/api/codigos/([^/]+)/?$#', $uri, $m)) {
+    $_GET['id'] = $m[1];
+    require __DIR__ . '/api/codigos/index.php';
+    exit();
+}
+if (preg_match('#^/api/codigos/?$#', $uri)) {
+    require __DIR__ . '/api/codigos/index.php';
+    exit();
+}
+
+// ─── Biblioteca Virtual ──────────────────────────────────────────
+
+if (preg_match('#^/api/biblioteca/?$#', $uri)) {
+    require __DIR__ . '/api/biblioteca/index.php';
+    exit();
+}
+if (preg_match('#^/api/biblioteca/([^/]+)/archivos/([^/]+)/?$#', $uri, $m)) {
+    $_GET['id'] = $m[1]; $_GET['action'] = 'archivos'; $_GET['subid'] = $m[2];
+    require __DIR__ . '/api/biblioteca/index.php';
+    exit();
+}
+if (preg_match('#^/api/biblioteca/([^/]+)/archivos/?$#', $uri, $m)) {
+    $_GET['id'] = $m[1]; $_GET['action'] = 'archivos';
+    require __DIR__ . '/api/biblioteca/index.php';
+    exit();
+}
+if (preg_match('#^/api/biblioteca/([^/]+)/?$#', $uri, $m)) {
+    $_GET['id'] = $m[1];
+    require __DIR__ . '/api/biblioteca/index.php';
+    exit();
+}
+
+// ─── Calendario Académico ────────────────────────────────────────
+
+if (preg_match('#^/api/calendario/?$#', $uri)) {
+    require __DIR__ . '/api/calendario/index.php';
+    exit();
+}
+if (preg_match('#^/api/calendario/([^/]+)/?$#', $uri, $m)) {
+    $_GET['id'] = $m[1];
+    require __DIR__ . '/api/calendario/index.php';
+    exit();
+}
+
 // Cualquier otro archivo HTML
 if (file_exists(__DIR__ . $uri . '.html')) {
     return false;

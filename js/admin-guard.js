@@ -62,15 +62,22 @@
       console.warn('[Admin Guard] ⚠️ No se pudo leer expiración del token');
     }
 
-    // 5. Admin/superadmin → acceso total sin más validación
+    // 5. Estudiantes → redirigir al portal estudiantil
+    if (user.role === 'estudiante') {
+      console.log('[Admin Guard] 🎓 Estudiante detectado — redirigiendo al portal');
+      window.location.replace('/portal-estudiante.html');
+      return;
+    }
+
+    // 6. Admin/superadmin → acceso total sin más validación
     if (user.role === 'admin' || user.role === 'superadmin') {
       console.log('[Admin Guard] ✅ Admin confirmado:', user.username);
       return;
     }
 
-    // 6. Otros roles → necesitan al menos un permiso distinto de 'none'
+    // 7. Otros roles → necesitan al menos un permiso distinto de 'none'
     const permisos = user.permissions || {};
-    const tieneAlgunPermiso = Object.values(permisos).some(p => p !== 'none');
+    const tieneAlgunPermiso = Object.values(permisos).some(p => p !== 'none' && p !== 'nada');
 
     if (!tieneAlgunPermiso) {
       console.log('[Admin Guard] ❌ Usuario sin permisos:', user.username, '- redirigiendo');

@@ -1,0 +1,45 @@
+# Archivos temporales de SQLite
+data/*.db-shm
+data/*.db-wal
+data/*.db-journal
+
+# Archivos de entorno (nunca versionar credenciales)
+.env
+.env.local
+.env*.local
+
+# Archivos de configuración local de PHP
+*.ini
+*.log
+
+# Archivos de sistema de Windows
+Thumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+
+# Archivos de IDE/Editor
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Archivos de dependencias de Composer (si usas)
+/vendor/
+
+# Archivos de cache de Composer
+/composer.lock
+
+# Archivos subidos por usuarios (ej: imágenes)
+uploads/
+
+# Archivos de compilación o distribución
+/dist
+/build
+*.zip
+*.tar.gz
+
+# Archivos de sistema de macOS
+.DS_Store
+
+# Archivos de logs
+*.log

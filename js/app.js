@@ -62,7 +62,7 @@ function applyPermissions() {
 
     navItems.forEach(item => {
         const modulo = item.dataset.permissionModule;
-        const level  = item.dataset.permissionLevel || 'read';
+        const level = item.dataset.permissionLevel || 'read';
         if (isAdmin || hasPermission(modulo, level)) {
             item.style.display = '';
             if (!firstVisible) firstVisible = item;
@@ -75,7 +75,7 @@ function applyPermissions() {
     const sections = document.querySelectorAll('.dashboard-section[data-permission-module]');
     sections.forEach(sec => {
         const modulo = sec.dataset.permissionModule;
-        const level  = sec.dataset.permissionLevel || 'read';
+        const level = sec.dataset.permissionLevel || 'read';
         if (!isAdmin && !hasPermission(modulo, level)) {
             sec.style.display = 'none';
         } else {
@@ -103,14 +103,14 @@ function applyPermissions() {
 
     // --- Botones de escritura: ocultar si solo tiene "solo ver" ---
     const botonesEscritura = [
-        { id: 'btn-nueva-noticia',    modulo: 'noticias' },
-        { id: 'btn-subir-foto',       modulo: 'galeria' },
-        { id: 'btn-nuevo-documento',  modulo: 'documentos' },
-        { id: 'btn-nueva-carrera',    modulo: 'carreras' },
-        { id: 'btn-nueva-autoridad',  modulo: 'autoridades' },
-        { id: 'btn-nueva-materia',    modulo: 'biblioteca' },
-        { id: 'btn-nuevo-evento',     modulo: 'calendario' },
-        { id: 'btn-nuevo-codigo',         modulo: 'codigos' },
+        { id: 'btn-nueva-noticia', modulo: 'noticias' },
+        { id: 'btn-subir-foto', modulo: 'galeria' },
+        { id: 'btn-nuevo-documento', modulo: 'documentos' },
+        { id: 'btn-nueva-carrera', modulo: 'carreras' },
+        { id: 'btn-nueva-autoridad', modulo: 'autoridades' },
+        { id: 'btn-nueva-materia', modulo: 'biblioteca' },
+        { id: 'btn-nuevo-evento', modulo: 'calendario' },
+        { id: 'btn-nuevo-codigo', modulo: 'codigos' },
         { id: 'btn-nueva-noticia-cefaen', modulo: 'noticias_cefaen' },
         { id: 'btn-export-estudiantes', modulo: 'estudiantes' },
     ];
@@ -572,7 +572,7 @@ async function loadConfigPage() {
             if (resClaustros.ok) {
                 const claustros = await resClaustros.json();
                 claustroSelect.innerHTML = '<option value="">-- Selecciona un claustro --</option>';
-                claustros.forEach(function(claustro) {
+                claustros.forEach(function (claustro) {
                     const option = document.createElement('option');
                     option.value = claustro.id;
                     option.textContent = claustro.icon + ' ' + claustro.name;
@@ -593,16 +593,16 @@ async function loadConfigPage() {
             if (resClaustros2.ok) {
                 const claustros2 = await resClaustros2.json();
                 newSelect.innerHTML = '<option value="">-- Selecciona un claustro --</option>';
-                claustros2.forEach(function(claustro) {
+                claustros2.forEach(function (claustro) {
                     const option = document.createElement('option');
                     option.value = claustro.id;
                     option.textContent = claustro.icon + ' ' + claustro.name;
                     newSelect.appendChild(option);
                 });
             }
-        } catch (e) {}
+        } catch (e) { }
 
-        newSelect.addEventListener('change', async function(e) {
+        newSelect.addEventListener('change', async function (e) {
             const claustroId = e.target.value;
             const formContainer = document.getElementById('claustro-form-container');
             const linksContainer = document.getElementById('claustro-links-container');
@@ -639,7 +639,7 @@ async function loadConfigPage() {
         const btnAgregar = btnAgregarOld.cloneNode(true);
         btnAgregarOld.parentNode.replaceChild(btnAgregar, btnAgregarOld);
 
-        btnAgregar.addEventListener('click', async function(e) {
+        btnAgregar.addEventListener('click', async function (e) {
             e.preventDefault();
             const select = document.getElementById('claustro-select');
             const claustroId = select ? select.value : '';
@@ -682,7 +682,7 @@ async function loadConfigPage() {
 }
 
 // Cargar enlaces de un claustro - global para poder llamarse desde onclick
-window.loadClaustroLinks = async function(claustroId) {
+window.loadClaustroLinks = async function (claustroId) {
     try {
         const res = await fetch('/api/config/index.php?action=claustros&subid=' + claustroId, {
             headers: getAuthHeaders()
@@ -698,18 +698,18 @@ window.loadClaustroLinks = async function(claustroId) {
             return;
         }
 
-        claustro.links.forEach(function(link) {
+        claustro.links.forEach(function (link) {
             const item = document.createElement('div');
             item.className = 'student-link-item';
             item.innerHTML =
                 '<span class="student-link-icon">' + escapeHtml(link.icon) + '</span>' +
                 '<div class="student-link-content">' +
-                    '<h5>' + escapeHtml(link.title) + '</h5>' +
-                    '<a href="' + escapeHtml(link.url) + '" target="_blank" rel="noopener">' + escapeHtml(link.url) + '</a>' +
+                '<h5>' + escapeHtml(link.title) + '</h5>' +
+                '<a href="' + escapeHtml(link.url) + '" target="_blank" rel="noopener">' + escapeHtml(link.url) + '</a>' +
                 '</div>' +
                 '<div class="student-link-actions">' +
-                    '<button class="btn btn-edit" onclick="window.editClaustroLink(\'' + claustroId + '\', \'' + link.id + '\', \'' + escapeHtml(link.title).replace(/'/g, "\\'") + '\', \'' + escapeHtml(link.url).replace(/'/g, "\\'") + '\', \'' + escapeHtml(link.icon) + '\')">✏️ Editar</button>' +
-                    '<button class="btn btn-danger" onclick="window.deleteClaustroLink(\'' + claustroId + '\', \'' + link.id + '\')">🗑️ Eliminar</button>' +
+                '<button class="btn btn-edit" onclick="window.editClaustroLink(\'' + claustroId + '\', \'' + link.id + '\', \'' + escapeHtml(link.title).replace(/'/g, "\\'") + '\', \'' + escapeHtml(link.url).replace(/'/g, "\\'") + '\', \'' + escapeHtml(link.icon) + '\')">✏️ Editar</button>' +
+                '<button class="btn btn-danger" onclick="window.deleteClaustroLink(\'' + claustroId + '\', \'' + link.id + '\')">🗑️ Eliminar</button>' +
                 '</div>';
             linksList.appendChild(item);
         });
@@ -718,7 +718,7 @@ window.loadClaustroLinks = async function(claustroId) {
     }
 };
 
-window.editClaustroLink = async function(claustroId, linkId, title, url, icon) {
+window.editClaustroLink = async function (claustroId, linkId, title, url, icon) {
     const newTitle = prompt('Nombre del enlace:', decodeURIComponent(title));
     if (!newTitle) return;
     const newUrl = prompt('URL:', decodeURIComponent(url));
@@ -743,7 +743,7 @@ window.editClaustroLink = async function(claustroId, linkId, title, url, icon) {
     }
 };
 
-window.deleteClaustroLink = async function(claustroId, linkId) {
+window.deleteClaustroLink = async function (claustroId, linkId) {
     if (!confirm('¿Estás seguro de que deseas eliminar este enlace?')) return;
     try {
         const res = await fetch('/api/config/index.php?action=claustros&subid=' + claustroId + '&linkid=' + linkId, {
@@ -845,13 +845,22 @@ async function editNews(id) {
 
         if (news.image) {
             const imagePreview = document.getElementById('image-preview');
-            imagePreview.innerHTML = '<img src="' + news.image + '" alt="Preview">';
+            imagePreview.style.maxHeight = '120px';
+            imagePreview.style.overflow = 'hidden';
+            imagePreview.innerHTML = '<img src="' + news.image + '" alt="Preview" style="max-width:100%;max-height:120px;object-fit:cover;border-radius:6px;">';
             document.getElementById('file-name').textContent = 'Imagen actual';
         }
 
         editingId = id;
         const modal = document.getElementById('modal-noticia');
         modal.classList.add('active');
+
+
+        const preview = document.getElementById('image-preview');
+        if (preview) {
+            preview.style.maxHeight = '120px';
+            preview.style.overflow = 'hidden';
+        }
     } catch (err) {
         alert('Error cargando noticia: ' + err.message);
     }
@@ -1329,7 +1338,7 @@ async function viewMensaje(id) {
             '<p><strong>Fecha:</strong> ' + escapeHtml(mensaje.fecha) + '</p>' +
             '<hr>' +
             '<p><strong>Mensaje:</strong></p>' +
-            '<p style="white-space: pre-wrap; background: #f5f5f5; padding: 15px; border-radius: 4px; min-height: 100px;">' + escapeHtml(textoMensaje) + '</p>' +
+            '<p style="white-space: pre-wrap; background: #2a2a3d; color: #e0e0e0; padding: 15px; border-radius: 4px; min-height: 100px;">' + escapeHtml(textoMensaje) + '</p>' +
             '</div>';
 
         if (!mensaje.leido) {
@@ -2235,6 +2244,9 @@ document.addEventListener('DOMContentLoaded', async () => {
             modalMensaje.classList.remove('active');
         });
     }
+    document.getElementById('modal-mensaje-close-btn')?.addEventListener('click', () => {
+        document.getElementById('modal-mensaje').classList.remove('active');
+    });
 
     if (btnEliminarMensaje) {
         btnEliminarMensaje.addEventListener('click', async (e) => {
@@ -2637,16 +2649,16 @@ async function loadAdminBiblioteca() {
     lista.innerHTML = '<p class="text-center">Cargando...</p>';
 
     const carreraFiltro = document.getElementById('bib-filtro-carrera')?.value || '';
-    const anioFiltro    = document.getElementById('bib-filtro-anio')?.value    || '';
+    const anioFiltro = document.getElementById('bib-filtro-anio')?.value || '';
 
     try {
         let url = '/api/biblioteca';
         const params = new URLSearchParams({ action: 'materias' });
         if (carreraFiltro) params.append('carrera', carreraFiltro);
-        if (anioFiltro)    params.append('anio', anioFiltro);
+        if (anioFiltro) params.append('anio', anioFiltro);
         url += '?' + params.toString();
 
-        const res  = await fetch(url, { headers: getAuthHeaders() });
+        const res = await fetch(url, { headers: getAuthHeaders() });
         const data = await res.json();
 
         // Actualizar datalist de carreras
@@ -2694,7 +2706,7 @@ async function loadAdminBiblioteca() {
                         </div>
                         <div class="bib-archivos" id="archivos-${m.id}">
                             ${m.archivos && m.archivos.length
-                                ? m.archivos.map(a => `
+                            ? m.archivos.map(a => `
                                     <div class="bib-archivo">
                                         <a href="/${a.url}" target="_blank" class="bib-archivo-link">
                                             ${TIPO_ICONOS[a.tipo] || '📎'} ${escapeHtml(a.titulo)}
@@ -2703,8 +2715,8 @@ async function loadAdminBiblioteca() {
                                         ${canWrite ? `<button class="btn-sm" style="background:#ef4444;color:#fff;border:none;" onclick="deleteArchivoBiblioteca('${m.id}', '${a.id}')">✕</button>` : ''}
                                     </div>
                                 `).join('')
-                                : '<span class="bib-sin-archivos">Sin archivos aún</span>'
-                            }
+                            : '<span class="bib-sin-archivos">Sin archivos aún</span>'
+                        }
                         </div>
                         <div id="subir-form-${m.id}" style="display:none;" class="bib-subir-form">
                             <input type="text" id="titulo-archivo-${m.id}" class="form-control" placeholder="Título del archivo" style="margin-bottom:.5rem;">
@@ -2755,12 +2767,12 @@ function showSubirArchivoForm(materiaId) {
 }
 
 async function subirArchivoBiblioteca(materiaId) {
-    const titulo  = document.querySelector(`[id="titulo-archivo-${materiaId}"]`)?.value?.trim();
-    const fileEl  = document.querySelector(`[id="file-archivo-${materiaId}"]`);
-    const file    = fileEl?.files?.[0];
+    const titulo = document.querySelector(`[id="titulo-archivo-${materiaId}"]`)?.value?.trim();
+    const fileEl = document.querySelector(`[id="file-archivo-${materiaId}"]`);
+    const file = fileEl?.files?.[0];
 
     if (!titulo) { alert('El título es obligatorio'); return; }
-    if (!file)   { alert('Seleccioná un archivo'); return; }
+    if (!file) { alert('Seleccioná un archivo'); return; }
 
     const fd = new FormData();
     fd.append('titulo', titulo);
@@ -2813,12 +2825,12 @@ async function deleteMateria(id) {
 
 async function editMateria(id) {
     try {
-        const res  = await fetch(`/api/biblioteca/${id}`, { headers: getAuthHeaders() });
+        const res = await fetch(`/api/biblioteca/${id}`, { headers: getAuthHeaders() });
         const data = await res.json();
         editingMateriaId = id;
         document.getElementById('materia-carrera').value = data.carrera || '';
-        document.getElementById('materia-anio').value    = data.anio    || '';
-        document.getElementById('materia-nombre').value  = data.materia || '';
+        document.getElementById('materia-anio').value = data.anio || '';
+        document.getElementById('materia-nombre').value = data.materia || '';
         document.getElementById('materia-form-title').textContent = 'Editar Materia';
         document.getElementById('materia-form-submit').textContent = 'Actualizar';
         document.getElementById('materia-form-container').style.display = 'block';
@@ -2852,7 +2864,7 @@ document.addEventListener('DOMContentLoaded', () => {
             e.preventDefault();
             const body = {
                 carrera: document.getElementById('materia-carrera').value.trim(),
-                anio:    parseInt(document.getElementById('materia-anio').value),
+                anio: parseInt(document.getElementById('materia-anio').value),
                 materia: document.getElementById('materia-nombre').value.trim(),
             };
             if (!body.carrera || !body.anio || !body.materia) {
@@ -2860,7 +2872,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 return;
             }
             try {
-                const url    = editingMateriaId ? `/api/biblioteca/${editingMateriaId}` : '/api/biblioteca';
+                const url = editingMateriaId ? `/api/biblioteca/${editingMateriaId}` : '/api/biblioteca';
                 const method = editingMateriaId ? 'PUT' : 'POST';
                 const res = await fetch(url, {
                     method,
@@ -2897,14 +2909,14 @@ document.addEventListener('DOMContentLoaded', () => {
 let editingEventoId = null;
 
 const TIPO_COLORES = {
-    clase:          '#4CAF50',
-    parcial:        '#FF9800',
-    final:          '#F44336',
-    mesa:           '#9C27B0',
-    pase:           '#00BCD4',
-    feriado:        '#607D8B',
+    clase: '#4CAF50',
+    parcial: '#FF9800',
+    final: '#F44336',
+    mesa: '#9C27B0',
+    pase: '#00BCD4',
+    feriado: '#607D8B',
     administrativo: '#3F51B5',
-    otro:           '#9E9E9E'
+    otro: '#9E9E9E'
 };
 
 const TIPO_LABELS = {
@@ -2919,18 +2931,18 @@ async function loadAdminCalendario() {
 
     tbody.innerHTML = '<tr><td colspan="6" class="text-center">Cargando...</td></tr>';
 
-    const mes  = document.getElementById('cal-filtro-mes')?.value  || '';
+    const mes = document.getElementById('cal-filtro-mes')?.value || '';
     const tipo = document.getElementById('cal-filtro-tipo')?.value || '';
 
     try {
         let url = '/api/calendario';
         const params = new URLSearchParams();
-        if (mes)  params.append('mes', mes);
+        if (mes) params.append('mes', mes);
         if (tipo) params.append('tipo', tipo);
         if ([...params].length) url += '?' + params.toString();
 
-        const res    = await fetch(url);
-        let eventos  = await res.json();
+        const res = await fetch(url);
+        let eventos = await res.json();
 
         // Filtro tipo en frontend si vino junto con mes
         if (tipo) eventos = eventos.filter(e => e.tipo === tipo);
@@ -2943,8 +2955,8 @@ async function loadAdminCalendario() {
         const canWrite = hasPermission('calendario', 'write');
         tbody.innerHTML = '';
         eventos.forEach(e => {
-            const color   = TIPO_COLORES[e.tipo] || '#9E9E9E';
-            const label   = TIPO_LABELS[e.tipo]  || e.tipo;
+            const color = TIPO_COLORES[e.tipo] || '#9E9E9E';
+            const label = TIPO_LABELS[e.tipo] || e.tipo;
             const fechaFin = e.fecha_fin ? ` → ${formatFecha(e.fecha_fin)}` : '';
             const tr = document.createElement('tr');
             tr.innerHTML = `
@@ -2978,17 +2990,17 @@ function formatFecha(iso) {
 
 async function editEvento(id) {
     try {
-        const res  = await fetch(`/api/calendario/${id}`);
+        const res = await fetch(`/api/calendario/${id}`);
         const data = await res.json();
         editingEventoId = id;
-        document.getElementById('evento-titulo').value       = data.titulo       || '';
-        document.getElementById('evento-tipo').value         = data.tipo         || 'otro';
-        document.getElementById('evento-carrera').value      = data.carrera      || '';
+        document.getElementById('evento-titulo').value = data.titulo || '';
+        document.getElementById('evento-tipo').value = data.tipo || 'otro';
+        document.getElementById('evento-carrera').value = data.carrera || '';
         document.getElementById('evento-fecha-inicio').value = data.fecha_inicio || '';
-        document.getElementById('evento-fecha-fin').value    = data.fecha_fin    || '';
-        document.getElementById('evento-descripcion').value  = data.descripcion  || '';
-        document.getElementById('evento-form-title').textContent    = 'Editar Evento';
-        document.getElementById('evento-form-submit').textContent   = 'Actualizar';
+        document.getElementById('evento-fecha-fin').value = data.fecha_fin || '';
+        document.getElementById('evento-descripcion').value = data.descripcion || '';
+        document.getElementById('evento-form-title').textContent = 'Editar Evento';
+        document.getElementById('evento-form-submit').textContent = 'Actualizar';
         document.getElementById('evento-form-container').style.display = 'block';
     } catch (err) { console.error(err); }
 }
@@ -3012,7 +3024,7 @@ document.addEventListener('DOMContentLoaded', () => {
         btnNuevoEvento.addEventListener('click', () => {
             editingEventoId = null;
             document.getElementById('evento-form').reset();
-            document.getElementById('evento-form-title').textContent  = 'Nuevo Evento';
+            document.getElementById('evento-form-title').textContent = 'Nuevo Evento';
             document.getElementById('evento-form-submit').textContent = 'Guardar';
             document.getElementById('evento-form-container').style.display = 'block';
         });
@@ -3031,20 +3043,20 @@ document.addEventListener('DOMContentLoaded', () => {
         eventoForm.addEventListener('submit', async (e) => {
             e.preventDefault();
             const body = {
-                titulo:       document.getElementById('evento-titulo').value.trim(),
-                tipo:         document.getElementById('evento-tipo').value,
-                carrera:      document.getElementById('evento-carrera').value.trim() || null,
+                titulo: document.getElementById('evento-titulo').value.trim(),
+                tipo: document.getElementById('evento-tipo').value,
+                carrera: document.getElementById('evento-carrera').value.trim() || null,
                 fecha_inicio: document.getElementById('evento-fecha-inicio').value,
-                fecha_fin:    document.getElementById('evento-fecha-fin').value || null,
-                descripcion:  document.getElementById('evento-descripcion').value.trim(),
-                todo_dia:     true,
+                fecha_fin: document.getElementById('evento-fecha-fin').value || null,
+                descripcion: document.getElementById('evento-descripcion').value.trim(),
+                todo_dia: true,
             };
             if (!body.titulo || !body.fecha_inicio) {
                 alert('Título y fecha de inicio son obligatorios');
                 return;
             }
             try {
-                const url    = editingEventoId ? `/api/calendario/${editingEventoId}` : '/api/calendario';
+                const url = editingEventoId ? `/api/calendario/${editingEventoId}` : '/api/calendario';
                 const method = editingEventoId ? 'PUT' : 'POST';
                 const res = await fetch(url, {
                     method,
@@ -3087,7 +3099,7 @@ async function loadAdminCodigos() {
     tbody.innerHTML = '<tr><td colspan="6" class="text-center">Cargando...</td></tr>';
 
     try {
-        const res    = await fetch('/api/codigos', { headers: getAuthHeaders() });
+        const res = await fetch('/api/codigos', { headers: getAuthHeaders() });
         const codigos = await res.json();
 
         if (!codigos.length) {
@@ -3099,17 +3111,17 @@ async function loadAdminCodigos() {
         tbody.innerHTML = '';
 
         codigos.forEach(c => {
-            const activo     = c.activo !== false;
-            const vencido    = c.fecha_expiracion && c.fecha_expiracion < new Date().toISOString().split('T')[0];
-            const agotado    = c.usos_maximos !== null && c.usos_actuales >= c.usos_maximos;
-            const usos       = c.usos_maximos !== null ? `${c.usos_actuales} / ${c.usos_maximos}` : `${c.usos_actuales} / ∞`;
-            const venc       = c.fecha_expiracion ? formatFecha(c.fecha_expiracion) : '—';
+            const activo = c.activo !== false;
+            const vencido = c.fecha_expiracion && c.fecha_expiracion < new Date().toISOString().split('T')[0];
+            const agotado = c.usos_maximos !== null && c.usos_actuales >= c.usos_maximos;
+            const usos = c.usos_maximos !== null ? `${c.usos_actuales} / ${c.usos_maximos}` : `${c.usos_actuales} / ∞`;
+            const venc = c.fecha_expiracion ? formatFecha(c.fecha_expiracion) : '—';
 
             let estadoBadge;
-            if (!activo)       estadoBadge = '<span class="badge-tipo" style="background:#9E9E9E">Inactivo</span>';
-            else if (vencido)  estadoBadge = '<span class="badge-tipo" style="background:#F44336">Vencido</span>';
-            else if (agotado)  estadoBadge = '<span class="badge-tipo" style="background:#FF9800">Agotado</span>';
-            else               estadoBadge = '<span class="badge-tipo" style="background:#4CAF50">Activo</span>';
+            if (!activo) estadoBadge = '<span class="badge-tipo" style="background:#9E9E9E">Inactivo</span>';
+            else if (vencido) estadoBadge = '<span class="badge-tipo" style="background:#F44336">Vencido</span>';
+            else if (agotado) estadoBadge = '<span class="badge-tipo" style="background:#FF9800">Agotado</span>';
+            else estadoBadge = '<span class="badge-tipo" style="background:#4CAF50">Activo</span>';
 
             const tr = document.createElement('tr');
             tr.innerHTML = `
@@ -3157,16 +3169,16 @@ async function toggleCodigo(id, estadoActual) {
 
 async function editCodigo(id) {
     try {
-        const res  = await fetch(`/api/codigos/${id}`, { headers: getAuthHeaders() });
+        const res = await fetch(`/api/codigos/${id}`, { headers: getAuthHeaders() });
         const data = await res.json();
         editingCodigoId = id;
-        document.getElementById('codigo-nombre').value     = data.nombre            || '';
-        document.getElementById('codigo-valor').value      = data.codigo            || '';
-        document.getElementById('codigo-usos').value       = data.usos_maximos      ?? '';
-        document.getElementById('codigo-expiracion').value = data.fecha_expiracion  || '';
-        document.getElementById('codigo-valor').disabled   = true; // no editar código ya emitido
-        document.getElementById('modal-codigo-title').textContent  = 'Editar Código';
-        document.getElementById('codigo-form-submit').textContent  = 'Actualizar';
+        document.getElementById('codigo-nombre').value = data.nombre || '';
+        document.getElementById('codigo-valor').value = data.codigo || '';
+        document.getElementById('codigo-usos').value = data.usos_maximos ?? '';
+        document.getElementById('codigo-expiracion').value = data.fecha_expiracion || '';
+        document.getElementById('codigo-valor').disabled = true; // no editar código ya emitido
+        document.getElementById('modal-codigo-title').textContent = 'Editar Código';
+        document.getElementById('codigo-form-submit').textContent = 'Actualizar';
         document.getElementById('modal-codigo').style.display = 'flex';
         document.body.style.overflow = 'hidden';
     } catch (err) { console.error(err); }
@@ -3202,10 +3214,10 @@ function abrirModalCodigo(modo = 'nuevo') {
 
     if (modo === 'nuevo') {
         document.getElementById('codigo-form').reset();
-        document.getElementById('codigo-valor').value    = generarCodigoAleatorio();
+        document.getElementById('codigo-valor').value = generarCodigoAleatorio();
         document.getElementById('codigo-valor').disabled = false;
-        document.getElementById('modal-codigo-title').textContent  = 'Nuevo Código de Acceso';
-        document.getElementById('codigo-form-submit').textContent  = 'Guardar código';
+        document.getElementById('modal-codigo-title').textContent = 'Nuevo Código de Acceso';
+        document.getElementById('codigo-form-submit').textContent = 'Guardar código';
     }
 }
 
@@ -3252,18 +3264,18 @@ document.addEventListener('DOMContentLoaded', () => {
     if (codigoForm) {
         codigoForm.addEventListener('submit', async (e) => {
             e.preventDefault();
-            const nombre     = document.getElementById('codigo-nombre').value.trim();
-            const valor      = document.getElementById('codigo-valor').value.trim().toUpperCase();
-            const usosMax    = document.getElementById('codigo-usos').value.trim();
+            const nombre = document.getElementById('codigo-nombre').value.trim();
+            const valor = document.getElementById('codigo-valor').value.trim().toUpperCase();
+            const usosMax = document.getElementById('codigo-usos').value.trim();
             const expiracion = document.getElementById('codigo-expiracion').value;
 
             if (!nombre) { alert('El nombre es obligatorio'); return; }
-            if (!valor)  { alert('El código no puede estar vacío'); return; }
+            if (!valor) { alert('El código no puede estar vacío'); return; }
 
             const body = {
                 nombre,
-                codigo:           valor,
-                usos_maximos:     usosMax ? parseInt(usosMax) : null,
+                codigo: valor,
+                usos_maximos: usosMax ? parseInt(usosMax) : null,
                 fecha_expiracion: expiracion || null,
             };
 
@@ -3272,9 +3284,9 @@ document.addEventListener('DOMContentLoaded', () => {
             submitBtn.textContent = 'Guardando...';
 
             try {
-                const url    = editingCodigoId ? `/api/codigos/${editingCodigoId}` : '/api/codigos';
+                const url = editingCodigoId ? `/api/codigos/${editingCodigoId}` : '/api/codigos';
                 const method = editingCodigoId ? 'PUT' : 'POST';
-                const res    = await fetch(url, {
+                const res = await fetch(url, {
                     method,
                     headers: getAuthHeaders(),
                     body: JSON.stringify(body)
@@ -3305,14 +3317,14 @@ document.addEventListener('DOMContentLoaded', () => {
 let estudiantesData = [];
 
 async function loadAdminEstudiantes() {
-    const tbody   = document.getElementById('estudiantes-lista');
+    const tbody = document.getElementById('estudiantes-lista');
     const counter = document.getElementById('estudiantes-count');
     if (!tbody) return;
 
     tbody.innerHTML = '<tr><td colspan="11" class="text-center">Cargando...</td></tr>';
 
     try {
-        const res  = await fetch('/api/users?role=estudiante', { headers: getAuthHeaders() });
+        const res = await fetch('/api/users?role=estudiante', { headers: getAuthHeaders() });
         const data = await res.json();
         estudiantesData = data;
 
@@ -3324,10 +3336,10 @@ async function loadAdminEstudiantes() {
             buscador.oninput = () => {
                 const q = buscador.value.toLowerCase();
                 const filtrados = estudiantesData.filter(e =>
-                    (e.nombre    || '').toLowerCase().includes(q) ||
-                    (e.dni       || '').toLowerCase().includes(q) ||
-                    (e.username  || '').toLowerCase().includes(q) ||
-                    (e.carrera   || '').toLowerCase().includes(q)
+                    (e.nombre || '').toLowerCase().includes(q) ||
+                    (e.dni || '').toLowerCase().includes(q) ||
+                    (e.username || '').toLowerCase().includes(q) ||
+                    (e.carrera || '').toLowerCase().includes(q)
                 );
                 renderEstudiantes(filtrados);
             };
@@ -3340,7 +3352,7 @@ async function loadAdminEstudiantes() {
 }
 
 function renderEstudiantes(lista) {
-    const tbody   = document.getElementById('estudiantes-lista');
+    const tbody = document.getElementById('estudiantes-lista');
     const counter = document.getElementById('estudiantes-count');
     const canWrite = hasPermission('estudiantes', 'write');
 
@@ -3352,10 +3364,10 @@ function renderEstudiantes(lista) {
 
     tbody.innerHTML = '';
     lista.forEach(e => {
-        const activo  = e.enabled !== false;
-        const fecha   = e.created_at ? new Date(e.created_at).toLocaleDateString('es-AR') : '—';
-        const anio    = e.anio ? `${e.anio}°` : '—';
-        const estado  = activo
+        const activo = e.enabled !== false;
+        const fecha = e.created_at ? new Date(e.created_at).toLocaleDateString('es-AR') : '—';
+        const anio = e.anio ? `${e.anio}°` : '—';
+        const estado = activo
             ? '<span class="badge-tipo" style="background:#4CAF50">Activo</span>'
             : '<span class="badge-tipo" style="background:#9E9E9E">Inactivo</span>';
 
@@ -3440,7 +3452,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 .then(blob => {
                     const a = document.createElement('a');
                     a.href = URL.createObjectURL(blob);
-                    a.download = `estudiantes_${new Date().toISOString().slice(0,10)}.csv`;
+                    a.download = `estudiantes_${new Date().toISOString().slice(0, 10)}.csv`;
                     a.click();
                     URL.revokeObjectURL(a.href);
                 })
@@ -3458,10 +3470,10 @@ document.addEventListener('DOMContentLoaded', () => {
 // ===================================================================
 
 const CEFAEN_CATEGORIAS = {
-    novedad:     { label: 'Novedad',     color: '#4f8ef7' },
-    evento:      { label: 'Evento',      color: '#34d399' },
-    comunicado:  { label: 'Comunicado',  color: '#a78bfa' },
-    urgente:     { label: 'Urgente',     color: '#f87171' },
+    novedad: { label: 'Novedad', color: '#4f8ef7' },
+    evento: { label: 'Evento', color: '#34d399' },
+    comunicado: { label: 'Comunicado', color: '#a78bfa' },
+    urgente: { label: 'Urgente', color: '#f87171' },
 };
 
 let editingCefaenId = null;
@@ -3472,7 +3484,7 @@ async function loadAdminCefaen() {
     tbody.innerHTML = '<tr><td colspan="6" class="text-center">Cargando...</td></tr>';
 
     try {
-        const res      = await fetch('/api/noticias_cefaen', { headers: getAuthHeaders() });
+        const res = await fetch('/api/noticias_cefaen', { headers: getAuthHeaders() });
         const noticias = await res.json();
         const canWrite = hasPermission('noticias_cefaen', 'write');
 
@@ -3483,8 +3495,8 @@ async function loadAdminCefaen() {
 
         tbody.innerHTML = '';
         noticias.forEach(n => {
-            const cat    = CEFAEN_CATEGORIAS[n.categoria] || { label: n.categoria, color: '#6b7280' };
-            const fecha  = n.created_at ? new Date(n.created_at).toLocaleDateString('es-AR') : '—';
+            const cat = CEFAEN_CATEGORIAS[n.categoria] || { label: n.categoria, color: '#6b7280' };
+            const fecha = n.created_at ? new Date(n.created_at).toLocaleDateString('es-AR') : '—';
             const estado = n.publicado !== false
                 ? '<span class="badge-tipo" style="background:#4CAF50">Publicada</span>'
                 : '<span class="badge-tipo" style="background:#9E9E9E">Borrador</span>';
@@ -3512,7 +3524,7 @@ async function loadAdminCefaen() {
             `;
             tbody.appendChild(tr);
         });
-    } catch(err) {
+    } catch (err) {
         console.error('Error cargando CEFAEN:', err);
     }
 }
@@ -3526,19 +3538,19 @@ async function toggleCefaen(id, publicadoActual) {
         });
         if (res.ok) await loadAdminCefaen();
         else alert('Error al cambiar estado');
-    } catch(err) { console.error(err); }
+    } catch (err) { console.error(err); }
 }
 
 async function editCefaen(id) {
     try {
         const res = await fetch(`/api/noticias_cefaen/${id}`, { headers: getAuthHeaders() });
-        const n   = await res.json();
+        const n = await res.json();
         editingCefaenId = id;
 
-        document.getElementById('cefaen-titulo').value     = n.titulo     || '';
-        document.getElementById('cefaen-contenido').value  = n.contenido  || '';
-        document.getElementById('cefaen-categoria').value  = n.categoria  || 'novedad';
-        document.getElementById('cefaen-autor').value      = n.autor      || '';
+        document.getElementById('cefaen-titulo').value = n.titulo || '';
+        document.getElementById('cefaen-contenido').value = n.contenido || '';
+        document.getElementById('cefaen-categoria').value = n.categoria || 'novedad';
+        document.getElementById('cefaen-autor').value = n.autor || '';
         document.getElementById('cefaen-publicado').checked = n.publicado !== false;
 
         if (n.imagen) {
@@ -3548,11 +3560,11 @@ async function editCefaen(id) {
             document.getElementById('cefaen-imagen-preview').style.display = 'none';
         }
 
-        document.getElementById('modal-cefaen-title').textContent  = 'Editar Noticia';
-        document.getElementById('cefaen-form-submit').textContent  = 'Actualizar';
-        document.getElementById('modal-cefaen').style.display      = 'flex';
+        document.getElementById('modal-cefaen-title').textContent = 'Editar Noticia';
+        document.getElementById('cefaen-form-submit').textContent = 'Actualizar';
+        document.getElementById('modal-cefaen').style.display = 'flex';
         document.body.style.overflow = 'hidden';
-    } catch(err) { console.error(err); }
+    } catch (err) { console.error(err); }
 }
 
 async function deleteCefaen(id) {
@@ -3564,7 +3576,7 @@ async function deleteCefaen(id) {
         });
         if (res.ok) await loadAdminCefaen();
         else alert('Error al eliminar');
-    } catch(err) { console.error(err); }
+    } catch (err) { console.error(err); }
 }
 
 // Listeners modal CEFAEN
@@ -3590,7 +3602,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     // Preview imagen
-    document.getElementById('cefaen-imagen')?.addEventListener('change', function() {
+    document.getElementById('cefaen-imagen')?.addEventListener('change', function () {
         const file = this.files[0];
         if (file) {
             const reader = new FileReader();
@@ -3611,10 +3623,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
         try {
             const fd = new FormData();
-            fd.append('titulo',    document.getElementById('cefaen-titulo').value.trim());
+            fd.append('titulo', document.getElementById('cefaen-titulo').value.trim());
             fd.append('contenido', document.getElementById('cefaen-contenido').value.trim());
             fd.append('categoria', document.getElementById('cefaen-categoria').value);
-            fd.append('autor',     document.getElementById('cefaen-autor').value.trim());
+            fd.append('autor', document.getElementById('cefaen-autor').value.trim());
             fd.append('publicado', document.getElementById('cefaen-publicado').checked ? '1' : '0');
 
             const imgFile = document.getElementById('cefaen-imagen').files[0];
@@ -3622,9 +3634,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
             if (editingCefaenId) fd.append('_method', 'PUT');
 
-            const url    = editingCefaenId ? `/api/noticias_cefaen/${editingCefaenId}` : '/api/noticias_cefaen';
-            const token  = localStorage.getItem('faen_auth_token');
-            const res    = await fetch(url, {
+            const url = editingCefaenId ? `/api/noticias_cefaen/${editingCefaenId}` : '/api/noticias_cefaen';
+            const token = localStorage.getItem('faen_auth_token');
+            const res = await fetch(url, {
                 method: 'POST',
                 headers: token ? { 'Authorization': `Bearer ${token}` } : {},
                 body: fd
@@ -3637,7 +3649,7 @@ document.addEventListener('DOMContentLoaded', () => {
             }
             cerrarModalCefaen();
             await loadAdminCefaen();
-        } catch(err) {
+        } catch (err) {
             console.error(err);
             alert('Error de red');
         } finally {
@@ -3660,14 +3672,14 @@ function cerrarModalCefaen() {
 
 async function loadRedesConfigAdmin() {
     try {
-        const res  = await fetch('/api/config?action=redes_sociales');
+        const res = await fetch('/api/config?action=redes_sociales');
         const data = await res.json();
-        const campos = ['instagram','facebook','tiktok','whatsapp'];
+        const campos = ['instagram', 'facebook', 'tiktok', 'whatsapp'];
         campos.forEach(r => {
             const el = document.getElementById('red-' + r);
             if (el) el.value = data[r] || '';
         });
-    } catch(err) { console.error('Error cargando redes:', err); }
+    } catch (err) { console.error('Error cargando redes:', err); }
 }
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -3675,10 +3687,10 @@ document.addEventListener('DOMContentLoaded', () => {
     if (btnGuardarRedes) {
         btnGuardarRedes.addEventListener('click', async () => {
             const body = {
-                instagram: (document.getElementById('red-instagram')?.value || '').trim().replace('@',''),
-                facebook:  (document.getElementById('red-facebook')?.value  || '').trim(),
-                tiktok:    (document.getElementById('red-tiktok')?.value    || '').trim().replace('@',''),
-                whatsapp:  (document.getElementById('red-whatsapp')?.value  || '').trim().replace(/\D/g,''),
+                instagram: (document.getElementById('red-instagram')?.value || '').trim().replace('@', ''),
+                facebook: (document.getElementById('red-facebook')?.value || '').trim(),
+                tiktok: (document.getElementById('red-tiktok')?.value || '').trim().replace('@', ''),
+                whatsapp: (document.getElementById('red-whatsapp')?.value || '').trim().replace(/\D/g, ''),
             };
             try {
                 const res = await fetch('/api/config?action=redes_sociales', {
@@ -3690,7 +3702,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     const msg = document.getElementById('redes-guardado-msg');
                     if (msg) { msg.style.display = 'inline'; setTimeout(() => { msg.style.display = 'none'; }, 2500); }
                 } else { alert('Error al guardar'); }
-            } catch(err) { alert('Error de red'); }
+            } catch (err) { alert('Error de red'); }
         });
     }
 });
@@ -3701,11 +3713,11 @@ function editEstudiante(id) {
     const e = estudiantesData.find(x => x.id === id);
     if (!e) return;
 
-    document.getElementById('est-edit-id').value       = e.id;
-    document.getElementById('est-edit-nombre').value   = e.nombre   || '';
-    document.getElementById('est-edit-carrera').value  = e.carrera  || '';
-    document.getElementById('est-edit-anio').value     = e.anio     || 0;
-    document.getElementById('est-edit-email').value    = e.email    || '';
+    document.getElementById('est-edit-id').value = e.id;
+    document.getElementById('est-edit-nombre').value = e.nombre || '';
+    document.getElementById('est-edit-carrera').value = e.carrera || '';
+    document.getElementById('est-edit-anio').value = e.anio || 0;
+    document.getElementById('est-edit-email').value = e.email || '';
     document.getElementById('est-edit-telefono').value = e.telefono || '';
 
     document.getElementById('modal-estudiante').style.display = 'flex';
@@ -3726,16 +3738,16 @@ document.addEventListener('DOMContentLoaded', () => {
 
     document.getElementById('estudiante-edit-form')?.addEventListener('submit', async (e) => {
         e.preventDefault();
-        const id     = document.getElementById('est-edit-id').value;
+        const id = document.getElementById('est-edit-id').value;
         const submit = document.getElementById('est-edit-submit');
         submit.disabled = true;
         submit.textContent = 'Guardando...';
 
         const body = {
-            nombre:   document.getElementById('est-edit-nombre').value.trim(),
-            carrera:  document.getElementById('est-edit-carrera').value.trim(),
-            anio:     parseInt(document.getElementById('est-edit-anio').value) || 0,
-            email:    document.getElementById('est-edit-email').value.trim(),
+            nombre: document.getElementById('est-edit-nombre').value.trim(),
+            carrera: document.getElementById('est-edit-carrera').value.trim(),
+            anio: parseInt(document.getElementById('est-edit-anio').value) || 0,
+            email: document.getElementById('est-edit-email').value.trim(),
             telefono: document.getElementById('est-edit-telefono').value.trim(),
         };
 
@@ -3752,7 +3764,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 const err = await res.json();
                 alert(err.message || 'Error al guardar');
             }
-        } catch(err) {
+        } catch (err) {
             alert('Error de red');
         } finally {
             submit.disabled = false;
@@ -3772,22 +3784,22 @@ async function actualizarBadgeEstudiantes() {
     if (!hasPermission('estudiantes', 'read')) return;
 
     try {
-        const res      = await fetch('/api/users?role=estudiante', { headers: getAuthHeaders() });
+        const res = await fetch('/api/users?role=estudiante', { headers: getAuthHeaders() });
         const students = await res.json();
 
         const hace24hs = Date.now() - 24 * 60 * 60 * 1000;
-        const nuevos   = students.filter(e => {
+        const nuevos = students.filter(e => {
             if (!e.created_at) return false;
             return new Date(e.created_at).getTime() > hace24hs;
         });
 
         if (nuevos.length > 0) {
-            badge.textContent   = nuevos.length > 9 ? '9+' : nuevos.length;
+            badge.textContent = nuevos.length > 9 ? '9+' : nuevos.length;
             badge.style.display = 'inline-block';
         } else {
             badge.style.display = 'none';
         }
-    } catch(err) {
+    } catch (err) {
         console.error('Error actualizando badge estudiantes:', err);
     }
 }

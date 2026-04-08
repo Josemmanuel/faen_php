@@ -5,323 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Panel de Administración — FAEN</title>
     <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/styles.css">
     <script src="js/admin-guard.js"></script>
-    <style>
-        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-        :root {
-            --bg:#0f1117; --bg2:#181c27; --bg3:#1e2333;
-            --border:rgba(255,255,255,0.08);
-            --accent:#4f8ef7; --accent2:#7c5fe6;
-            --text:#e8eaf0; --muted:#7a8099;
-            --red:#ef4444; --green:#10b981; --yellow:#f59e0b;
-            --sidebar-w: 220px; --header-h: 56px;
-        }
-
-        body { font-family:'Sora',sans-serif; background:var(--bg); color:var(--text); min-height:100vh; overflow-x:hidden; }
-
-        /* ── HEADER ── */
-        .admin-header {
-            position:fixed; top:0; left:0; right:0; height:var(--header-h); z-index:200;
-            background:rgba(15,17,23,0.92); backdrop-filter:blur(16px);
-            border-bottom:1px solid var(--border);
-            display:flex; align-items:center; padding:0 1.25rem; gap:1rem;
-        }
-        .admin-header-left { display:flex; align-items:center; gap:.65rem; min-width:var(--sidebar-w); }
-        .admin-header-left img { width:30px; height:30px; border-radius:8px; object-fit:cover; flex-shrink:0; }
-        .admin-header-left h1 { font-size:.9rem; font-weight:700; letter-spacing:-.02em; white-space:nowrap; }
-        .admin-header-badge { font-size:.65rem; background:var(--bg3); border:1px solid var(--border); color:var(--muted); padding:.1rem .45rem; border-radius:6px; margin-left:.2rem; }
-        .admin-header-right { margin-left:auto; display:flex; align-items:center; gap:.75rem; }
-        #header-username { font-size:.8rem; font-weight:600; color:var(--text); }
-        #header-userrole { font-size:.7rem; color:var(--muted); margin-top:.05rem; }
-        .btn-logout {
-            background:transparent; border:1px solid var(--border); color:var(--muted);
-            padding:.35rem .75rem; border-radius:8px; font-family:inherit; font-size:.75rem;
-            cursor:pointer; transition:border-color .2s,color .2s; display:flex; align-items:center; gap:.3rem;
-        }
-        .btn-logout:hover { border-color:var(--red); color:var(--red); }
-        .menu-toggle-admin { display:none; background:none; border:none; color:var(--muted); font-size:1.2rem; cursor:pointer; }
-
-        /* ── SIDEBAR ── */
-        .dashboard-sidebar {
-            position:fixed; left:0; top:var(--header-h); bottom:0; width:var(--sidebar-w); z-index:100;
-            background:var(--bg2); border-right:1px solid var(--border);
-            overflow-y:auto; overflow-x:hidden;
-            transition:transform .3s;
-        }
-        .dashboard-sidebar::-webkit-scrollbar { width:4px; }
-        .dashboard-sidebar::-webkit-scrollbar-track { background:transparent; }
-        .dashboard-sidebar::-webkit-scrollbar-thumb { background:var(--border); border-radius:4px; }
-
-        .dashboard-nav { padding:.75rem .6rem; display:flex; flex-direction:column; gap:2px; }
-        .nav-item {
-            display:flex; align-items:center; gap:.6rem;
-            padding:.55rem .75rem; border-radius:10px;
-            color:var(--muted); text-decoration:none;
-            font-size:.8rem; font-weight:500;
-            transition:background .15s, color .15s;
-            cursor:pointer; border:none; background:transparent; width:100%; text-align:left;
-        }
-        .nav-item:hover { background:var(--bg3); color:var(--text); }
-        .nav-item.active { background:rgba(79,142,247,.12); color:var(--accent); }
-        .nav-icon { font-size:.95rem; flex-shrink:0; width:20px; text-align:center; }
-        .nav-text { flex:1; }
-        .nav-divider { height:1px; background:var(--border); margin:.4rem .75rem; }
-        .nav-section-label {
-            font-size:.62rem; font-weight:600; color:var(--muted);
-            text-transform:uppercase; letter-spacing:.08em;
-            padding:.6rem .75rem .25rem; display:block;
-        }
-
-        /* ── CONTENIDO ── */
-        .dashboard-container { display:flex; }
-        .dashboard-content {
-            margin-left:var(--sidebar-w);
-            margin-top:var(--header-h);
-            flex:1; min-height:calc(100vh - var(--header-h));
-            padding:1.5rem; overflow-x:hidden;
-        }
-
-        /* ── SECCIONES ── */
-        .dashboard-section { display:none; }
-        .dashboard-section.active { display:block; animation:fadeIn .25s ease; }
-        @keyframes fadeIn { from{opacity:0;transform:translateY(6px)} to{opacity:1;transform:translateY(0)} }
-
-        .section-header {
-            display:flex; align-items:center; justify-content:space-between;
-            flex-wrap:wrap; gap:.75rem; margin-bottom:1.5rem;
-        }
-        .section-header h2 { font-size:1.1rem; font-weight:700; letter-spacing:-.02em; }
-
-        /* ── BOTONES ── */
-        .btn {
-            display:inline-flex; align-items:center; gap:.4rem;
-            padding:.55rem 1rem; border-radius:9px;
-            font-family:inherit; font-size:.8rem; font-weight:600;
-            cursor:pointer; border:none; transition:opacity .2s, transform .15s; text-decoration:none;
-        }
-        .btn:hover:not(:disabled) { opacity:.88; transform:translateY(-1px); }
-        .btn:disabled { opacity:.5; cursor:not-allowed; }
-        .btn-primary   { background:linear-gradient(135deg,var(--accent),var(--accent2)); color:#fff; }
-        .btn-secondary { background:var(--bg3); border:1px solid var(--border); color:var(--muted); }
-        .btn-secondary:hover { color:var(--text); border-color:rgba(255,255,255,.15); }
-        .btn-success   { background:rgba(16,185,129,.15); color:var(--green); border:1px solid rgba(16,185,129,.25); }
-        .btn-success:hover { background:rgba(16,185,129,.25); }
-        .btn-danger    { background:rgba(239,68,68,.12); color:#f87171; border:1px solid rgba(239,68,68,.2); }
-        .btn-danger:hover { background:rgba(239,68,68,.22); }
-        .btn-info      { background:rgba(79,142,247,.12); color:var(--accent); border:1px solid rgba(79,142,247,.2); }
-        .btn-info:hover { background:rgba(79,142,247,.22); }
-        .btn-warning   { background:rgba(245,158,11,.12); color:var(--yellow); border:1px solid rgba(245,158,11,.2); }
-        .btn-small, .btn-sm { padding:.3rem .6rem; font-size:.72rem; border-radius:7px; }
-        .btn-large     { padding:.65rem 1.25rem; font-size:.85rem; }
-
-        /* ── FORMULARIOS ── */
-        .form-group { margin-bottom:.9rem; }
-        .form-group label {
-            display:block; font-size:.7rem; font-weight:500; color:var(--muted);
-            text-transform:uppercase; letter-spacing:.06em; margin-bottom:.35rem;
-        }
-        .form-input, .form-group input, .form-group select, .form-group textarea {
-            width:100%; background:var(--bg3); border:1px solid var(--border);
-            border-radius:9px; padding:.65rem .9rem; color:var(--text);
-            font-family:inherit; font-size:.855rem; outline:none;
-            transition:border-color .2s, box-shadow .2s;
-        }
-        .form-input:focus, .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
-            border-color:var(--accent); box-shadow:0 0 0 3px rgba(79,142,247,.12);
-        }
-        .form-input::placeholder, .form-group input::placeholder, .form-group textarea::placeholder { color:var(--muted); }
-        .form-group select { appearance:none; cursor:pointer; }
-        .form-group textarea { resize:vertical; min-height:90px; }
-        .form-actions { display:flex; gap:.6rem; margin-top:1rem; flex-wrap:wrap; }
-        .form-row { display:grid; grid-template-columns:1fr 1fr; gap:.75rem; }
-
-        /* ── TABLAS ── */
-        .table-wrapper { background:var(--bg2); border:1px solid var(--border); border-radius:14px; overflow:hidden; }
-        table { width:100%; border-collapse:collapse; }
-        th {
-            font-size:.68rem; font-weight:600; color:var(--muted);
-            text-transform:uppercase; letter-spacing:.07em;
-            padding:.7rem 1rem; text-align:left;
-            border-bottom:1px solid var(--border); background:var(--bg2);
-        }
-        td { padding:.8rem 1rem; border-bottom:1px solid var(--border); font-size:.82rem; vertical-align:middle; }
-        tr:last-child td { border-bottom:none; }
-        tr:hover td { background:rgba(255,255,255,.015); }
-        .text-center { text-align:center; }
-        .text-muted { color:var(--muted); }
-
-        /* ── MODALES ── */
-        .modal {
-            position:fixed; inset:0; background:rgba(0,0,0,.65); backdrop-filter:blur(6px);
-            z-index:300; display:none; align-items:center; justify-content:center; padding:1rem;
-            overflow-y:auto;
-        }
-        /* Se abre tanto con classList.add('active') como con style.display='flex'/'block' */
-        .modal.active,
-        .modal[style*="flex"],
-        .modal[style*="block"] { display:flex !important; }
-        .modal-content {
-            background:var(--bg2); border:1px solid var(--border); border-radius:18px;
-            width:100%; max-width:520px; max-height:90vh; overflow-y:auto;
-            box-shadow:0 24px 64px rgba(0,0,0,.5); animation:modalIn .3s cubic-bezier(.16,1,.3,1);
-        }
-        @keyframes modalIn { from{opacity:0;transform:scale(.96)translateY(12px)} to{opacity:1;transform:scale(1)translateY(0)} }
-        .modal-header {
-            padding:1.1rem 1.4rem; border-bottom:1px solid var(--border);
-            display:flex; align-items:center; justify-content:space-between; position:sticky; top:0; background:var(--bg2);
-        }
-        .modal-header h3 { font-size:.9rem; font-weight:600; }
-        .modal-close {
-            background:none; border:none; color:var(--muted); font-size:1.2rem;
-            cursor:pointer; padding:.2rem; transition:color .2s; line-height:1;
-        }
-        .modal-close:hover { color:var(--text); }
-        .modal-form { padding:1.25rem 1.4rem; }
-
-        /* ── CARDS / GRIDS ── */
-        .grid-2 { display:grid; grid-template-columns:1fr 1fr; gap:1rem; }
-        .grid-3 { display:grid; grid-template-columns:repeat(3,1fr); gap:1rem; }
-        .grid-auto { display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:1rem; }
-
-        .card {
-            background:var(--bg2); border:1px solid var(--border); border-radius:14px;
-            padding:1.1rem; transition:border-color .2s, box-shadow .2s;
-        }
-        .card:hover { border-color:rgba(79,142,247,.25); }
-        .card-title { font-size:.75rem; color:var(--muted); margin-bottom:.3rem; text-transform:uppercase; letter-spacing:.06em; }
-
-        /* ── CONFIG CARDS ── */
-        .config-card { background:var(--bg2); border:1px solid var(--border); border-radius:14px; padding:1.25rem; margin-bottom:1rem; }
-        .config-card h3 { font-size:.9rem; font-weight:600; margin-bottom:.3rem; }
-        .config-description { font-size:.78rem; color:var(--muted); margin-bottom:1rem; }
-
-        /* ── BADGES ── */
-        .badge {
-            display:inline-flex; align-items:center; gap:.25rem;
-            font-size:.7rem; padding:.2rem .55rem; border-radius:20px;
-            background:var(--bg3); border:1px solid var(--border); color:var(--muted);
-        }
-        .badge-green  { background:rgba(16,185,129,.1);  color:var(--green); border-color:rgba(16,185,129,.2); }
-        .badge-blue   { background:rgba(79,142,247,.1);  color:var(--accent); border-color:rgba(79,142,247,.2); }
-        .badge-red    { background:rgba(239,68,68,.1);   color:#f87171; border-color:rgba(239,68,68,.2); }
-        .badge-yellow { background:rgba(245,158,11,.1);  color:var(--yellow); border-color:rgba(245,158,11,.2); }
-
-        /* ── MENSAJES ── */
-        .message { font-size:.8rem; border-radius:8px; padding:.6rem .9rem; display:none; }
-        .message.success { background:rgba(16,185,129,.1); color:#34d399; border:1px solid rgba(16,185,129,.2); }
-        .message.error   { background:rgba(239,68,68,.1);  color:#f87171;  border:1px solid rgba(239,68,68,.2); }
-        #config-message, #redes-message, #config-redes-message { margin-top:.6rem; }
-
-        /* ── FILE INPUT ── */
-        .file-input-wrapper { display:flex; align-items:center; gap:.6rem; flex-wrap:wrap; }
-        .file-input { display:none; }
-        .file-label {
-            background:var(--bg3); border:1px solid var(--border); color:var(--muted);
-            padding:.5rem .9rem; border-radius:8px; font-size:.78rem; cursor:pointer;
-            transition:border-color .2s, color .2s; flex-shrink:0;
-        }
-        .file-label:hover { border-color:var(--accent); color:var(--accent); }
-        .file-name { font-size:.75rem; color:var(--muted); }
-
-        /* ── GALERÍA ── */
-        .galeria-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(160px,1fr)); gap:.75rem; }
-        .galeria-item { position:relative; border-radius:10px; overflow:hidden; aspect-ratio:1; background:var(--bg3); border:1px solid var(--border); }
-        .galeria-item img { width:100%; height:100%; object-fit:cover; display:block; }
-        .btn-galeria-delete {
-            position:absolute; top:.4rem; right:.4rem;
-            background:rgba(0,0,0,.7); border:1px solid rgba(239,68,68,.3);
-            color:#f87171; font-size:.7rem; padding:.25rem .5rem; border-radius:6px;
-            cursor:pointer; font-family:inherit; transition:background .2s;
-        }
-        .btn-galeria-delete:hover { background:rgba(239,68,68,.25); }
-
-        /* ── TABS ── */
-        .tab-bar { display:flex; gap:.4rem; margin-bottom:1.25rem; border-bottom:1px solid var(--border); padding-bottom:.75rem; }
-        .tab-btn { background:transparent; border:1px solid transparent; color:var(--muted); padding:.4rem .85rem; border-radius:8px; font-family:inherit; font-size:.78rem; font-weight:500; cursor:pointer; transition:all .2s; }
-        .tab-btn:hover { color:var(--text); background:var(--bg3); }
-        .tab-btn.active { background:rgba(79,142,247,.12); border-color:rgba(79,142,247,.25); color:var(--accent); }
-
-        /* ── TOGGLE ── */
-        .toggle-wrap { display:flex; align-items:center; gap:.75rem; }
-        .toggle { position:relative; width:42px; height:24px; flex-shrink:0; }
-        .toggle input { opacity:0; width:0; height:0; }
-        .toggle-slider { position:absolute; inset:0; background:var(--bg3); border:1px solid var(--border); border-radius:24px; cursor:pointer; transition:background .2s; }
-        .toggle-slider::before { content:''; position:absolute; width:16px; height:16px; left:3px; top:3px; background:var(--muted); border-radius:50%; transition:transform .2s, background .2s; }
-        .toggle input:checked + .toggle-slider { background:rgba(79,142,247,.2); border-color:var(--accent); }
-        .toggle input:checked + .toggle-slider::before { transform:translateX(18px); background:var(--accent); }
-
-        /* ── AUTORIDADES ── */
-        .autoridades-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:1rem; }
-        .autoridad-card { background:var(--bg3); border:1px solid var(--border); border-radius:12px; overflow:hidden; }
-        .autoridad-foto { aspect-ratio:1; overflow:hidden; background:var(--bg2); display:flex; align-items:center; justify-content:center; font-size:2.5rem; color:var(--muted); }
-        .autoridad-foto img { width:100%; height:100%; object-fit:cover; }
-        .autoridad-foto-placeholder { display:flex; align-items:center; justify-content:center; width:100%; height:100%; }
-        .autoridad-info { padding:.75rem; }
-        .autoridad-info h3 { font-size:.85rem; font-weight:600; margin-bottom:.2rem; }
-        .autoridad-cargo { font-size:.72rem; color:var(--accent); margin-bottom:.5rem; }
-        .autoridad-contacto { display:flex; flex-direction:column; gap:.2rem; }
-        .autoridad-contacto a { font-size:.7rem; color:var(--muted); text-decoration:none; }
-        .autoridad-contacto a:hover { color:var(--accent); }
-
-        /* ── BIBLIOTECA ── */
-        .biblioteca-filters { display:flex; gap:.6rem; flex-wrap:wrap; margin-bottom:1rem; }
-        .biblioteca-tree { display:flex; flex-direction:column; gap:.5rem; }
-        .materia-item { background:var(--bg2); border:1px solid var(--border); border-radius:10px; overflow:hidden; }
-        .materia-header { padding:.75rem 1rem; display:flex; align-items:center; gap:.6rem; cursor:pointer; }
-        .materia-header:hover { background:rgba(255,255,255,.03); }
-        .materia-files { padding:.5rem 1rem 1rem; display:none; border-top:1px solid var(--border); }
-        .materia-files.open { display:block; }
-        .file-row { display:flex; align-items:center; justify-content:space-between; padding:.4rem 0; border-bottom:1px solid var(--border); font-size:.8rem; }
-        .file-row:last-child { border-bottom:none; }
-        .file-badge-new { font-size:.6rem; background:rgba(16,185,129,.15); color:var(--green); border:1px solid rgba(16,185,129,.25); padding:.1rem .4rem; border-radius:10px; margin-left:.4rem; }
-
-        /* ── CARRUSEL (botón en admin) ── */
-        .carousel-container { display:none; } /* el carrusel es solo para el sitio público */
-
-        /* ── MODAL-OVERLAY (cefaen, codigos, estudiante) ── */
-        .modal-overlay {
-            position:fixed; inset:0; background:rgba(0,0,0,.65); backdrop-filter:blur(6px);
-            z-index:300; display:none; align-items:flex-start; justify-content:center;
-            padding:2rem 1rem; overflow-y:auto;
-        }
-        .modal-overlay[style*="flex"] { display:flex !important; }
-        .modal-box {
-            background:var(--bg2); border:1px solid var(--border); border-radius:18px;
-            width:100%; max-width:560px; overflow:hidden;
-            box-shadow:0 24px 64px rgba(0,0,0,.5);
-            animation:modalIn .3s cubic-bezier(.16,1,.3,1);
-            margin:auto;
-        }
-        .modal-body { padding:1.25rem 1.4rem; }
-        .form-control {
-            width:100%; background:var(--bg3); border:1px solid var(--border);
-            border-radius:9px; padding:.65rem .9rem; color:var(--text);
-            font-family:inherit; font-size:.855rem; outline:none;
-            transition:border-color .2s, box-shadow .2s;
-        }
-        .form-control:focus { border-color:var(--accent); box-shadow:0 0 0 3px rgba(79,142,247,.12); }
-        .form-control::placeholder { color:var(--muted); }
-
-        /* ── MOBILE ── */
-        @media (max-width: 768px) {
-            .dashboard-sidebar { transform:translateX(-100%); }
-            .dashboard-sidebar.open { transform:translateX(0); }
-            .dashboard-content { margin-left:0; }
-            .menu-toggle-admin { display:block; }
-            .form-row { grid-template-columns:1fr; }
-            .grid-2, .grid-3 { grid-template-columns:1fr; }
-            .admin-header-badge { display:none; }
-        }
-
-        /* ── CÓDIGO OCULTO ── */
-        .codigo-hidden-wrap { display:inline-flex; align-items:center; gap:.4rem; }
-        .codigo-mask { font-family:'JetBrains Mono',monospace,inherit; font-size:.78rem; color:var(--muted); letter-spacing:.05em; }
-        .btn-reveal { background:transparent; border:1px solid var(--border); color:var(--muted); border-radius:6px; padding:.15rem .4rem; cursor:pointer; font-size:.75rem; line-height:1; transition:border-color .2s,color .2s; }
-        .btn-reveal:hover { border-color:var(--accent); color:var(--accent); }
-
-        /* ── PREINSCRIPCIÓN ITEM (nav público) ── */
-        #preinscripcion-item { display:none; }
-    </style>
 </head>
 <body>
     <header class="admin-header">
@@ -793,7 +478,7 @@
                                     data-permission-button="true">
                                 🗑️ Eliminar
                             </button>
-                            <button class="modal-close-btn btn btn-secondary">Cerrar</button>
+                            <button id="modal-mensaje-close-btn" class="modal-close-btn btn btn-secondary">Cerrar</button>
                         </div>
                     </div>
                 </div>
@@ -985,6 +670,72 @@
                             <p style="color:var(--muted);">Cargando enlaces...</p>
                         </div>
                     </div>
+                </div>
+
+                <!-- SMTP -->
+                <div class="config-card" style="margin-top:20px;" id="config-smtp-card">
+                    <h3>📧 Configuración de Email (SMTP)</h3>
+                    <p class="config-description">
+                        Configurá el servidor SMTP para enviar emails de recuperación de contraseña.<br>
+                        Si no está habilitado, se usará <code>mail()</code> del servidor.
+                    </p>
+                    <div class="form-group">
+                        <label class="toggle-wrap">
+                            <span class="toggle">
+                                <input type="checkbox" id="smtp-enabled">
+                                <span class="toggle-slider"></span>
+                            </span>
+                            <span>Habilitar SMTP</span>
+                        </label>
+                    </div>
+                    <div id="smtp-fields" style="display:none;">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="smtp-host">Servidor SMTP</label>
+                                <input type="text" id="smtp-host" class="form-input" placeholder="smtp.gmail.com">
+                            </div>
+                            <div class="form-group">
+                                <label for="smtp-port">Puerto</label>
+                                <input type="number" id="smtp-port" class="form-input" placeholder="587" value="587">
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="smtp-username">Usuario (email)</label>
+                                <input type="email" id="smtp-username" class="form-input" placeholder="tu@gmail.com">
+                            </div>
+                            <div class="form-group">
+                                <label for="smtp-password">Contraseña de aplicación</label>
+                                <input type="password" id="smtp-password" class="form-input" placeholder="••••••••••••">
+                                <small id="smtp-pass-hint" style="display:none; color:var(--muted); font-size:.75rem; margin-top:.3rem; display:block;">
+                                    ✅ Contraseña guardada. Dejá vacío para mantenerla.
+                                </small>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="smtp-from">Email remitente</label>
+                                <input type="email" id="smtp-from" class="form-input" placeholder="noreply@faen.edu.ar">
+                            </div>
+                            <div class="form-group">
+                                <label for="smtp-from-name">Nombre remitente</label>
+                                <input type="text" id="smtp-from-name" class="form-input" placeholder="FAEN" value="FAEN">
+                            </div>
+                        </div>
+                        <p style="font-size:.78rem; color:var(--muted); margin-bottom:.75rem;">
+                            💡 Para Gmail: activá verificación en 2 pasos y generá una
+                            <a href="https://myaccount.google.com/apppasswords" target="_blank" style="color:var(--accent);">contraseña de aplicación</a>.
+                            Usá puerto <strong>587</strong> (TLS) o <strong>465</strong> (SSL).
+                        </p>
+                    </div>
+                    <div class="form-actions">
+                        <button id="btn-save-smtp" class="btn btn-primary"
+                                data-permission-module="config" data-permission-level="write"
+                                data-permission-button="true">
+                            💾 Guardar configuración SMTP
+                        </button>
+                    </div>
+                    <div id="smtp-message" class="message" style="display:none; margin-top:10px;"></div>
                 </div>
 
             </section>
@@ -1448,53 +1199,100 @@
     <script src="js/users-admin.js"></script>
     <script src="js/app.js"></script>
     <script>
-    document.addEventListener('DOMContentLoaded', () => {
-        // ── Nombre y rol del usuario en el header ──────────────────────
-        const user = JSON.parse(localStorage.getItem('faen_auth_user') || 'null');
-        if (user) {
-            document.getElementById('header-username').textContent = '👤 ' + user.username;
-            document.getElementById('header-userrole').textContent = user.role;
-        }
+    document.addEventListener('DOMContentLoaded', async () => {
+    // ── Nombre y rol del usuario en el header ──────────────────────
+    const user = JSON.parse(localStorage.getItem('faen_auth_user') || 'null');
+    if (user) {
+        document.getElementById('header-username').textContent = '👤 ' + user.username;
+        document.getElementById('header-userrole').textContent = user.role;
+    }
 
-        // ── Permisos y visibilidad ──────────────────────────────────────
-        setUserInfo();
-        updatePermissionVisibility();
+    // ── Permisos y visibilidad ──────────────────────────────────────
+    setUserInfo();
+    await updatePermissionVisibility(); // <-- agregar await
 
-        // ── Activar la primera sección con acceso ──────────────────────
-        const todosLosNavItems = Array.from(document.querySelectorAll('.nav-item[data-section]'));
-        const primerItemVisible = todosLosNavItems.find(item => item.style.display !== 'none');
+    // ── Activar la primera sección con acceso ──────────────────────
+    const todosLosNavItems = Array.from(document.querySelectorAll('.nav-item[data-section]'));
+    const primerItemVisible = todosLosNavItems.find(item => item.style.display !== 'none');
 
-        if (primerItemVisible) {
-            document.querySelectorAll('.dashboard-section').forEach(s => s.classList.remove('active'));
-            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
-            const sectionId = primerItemVisible.dataset.section;
-            const section = document.getElementById('section-' + sectionId);
-            if (section) section.classList.add('active');
-            primerItemVisible.classList.add('active');
-        }
+    if (primerItemVisible) {
+        document.querySelectorAll('.dashboard-section').forEach(s => s.classList.remove('active'));
+        document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+        const sectionId = primerItemVisible.dataset.section;
+        const section = document.getElementById('section-' + sectionId);
+        if (section) section.classList.add('active');
+        primerItemVisible.classList.add('active');
+    }
+});
+
+    // ═══════════ SMTP CONFIG ═══════════════════════════════════════════
+    async function loadSmtpConfig() {
+        try {
+            const res  = await authenticatedFetch('/api/config/index.php?action=smtp');
+            if (!res.ok) return;
+            const data = await res.json();
+            document.getElementById('smtp-enabled').checked  = !!data.enabled;
+            document.getElementById('smtp-host').value       = data.host      || '';
+            document.getElementById('smtp-port').value       = data.port      || 587;
+            document.getElementById('smtp-username').value   = data.username  || '';
+            document.getElementById('smtp-from').value       = data.from      || '';
+            document.getElementById('smtp-from-name').value  = data.from_name || 'FAEN';
+            document.getElementById('smtp-fields').style.display = data.enabled ? 'block' : 'none';
+            if (data.has_password) {
+                document.getElementById('smtp-pass-hint').style.display = 'block';
+            }
+        } catch(e) { console.warn('No se pudo cargar config SMTP', e); }
+    }
+
+    document.getElementById('smtp-enabled')?.addEventListener('change', function() {
+        document.getElementById('smtp-fields').style.display = this.checked ? 'block' : 'none';
     });
 
-    function toggleCodigo(btn) {
-        const wrap = btn.closest('.codigo-hidden-wrap');
-        const mask = wrap.querySelector('.codigo-mask');
-        const showing = mask.dataset.showing === '1';
-        if (showing) {
-            mask.textContent = '••••••••';
-            mask.dataset.showing = '0';
-            btn.title = 'Ver código';
-        } else {
-            mask.textContent = mask.dataset.code;
-            mask.dataset.showing = '1';
-            btn.title = 'Ocultar código';
-        }
-    }
+    document.getElementById('btn-save-smtp')?.addEventListener('click', async () => {
+        const msg = document.getElementById('smtp-message');
+        const btn = document.getElementById('btn-save-smtp');
+        btn.disabled = true;
+        msg.style.display = 'none';
 
-    function showTab(tab) {
-        document.getElementById('usuarios-tab').style.display = tab === 'usuarios' ? 'block' : 'none';
-        document.getElementById('roles-tab').style.display    = tab === 'roles'    ? 'block' : 'none';
-        document.getElementById('tab-usuarios-btn').className = tab === 'usuarios' ? 'btn btn-primary' : 'btn btn-secondary';
-        document.getElementById('tab-roles-btn').className    = tab === 'roles'    ? 'btn btn-primary' : 'btn btn-secondary';
-    }
+        const body = {
+            enabled:   document.getElementById('smtp-enabled').checked,
+            host:      document.getElementById('smtp-host').value.trim(),
+            port:      parseInt(document.getElementById('smtp-port').value) || 587,
+            username:  document.getElementById('smtp-username').value.trim(),
+            from:      document.getElementById('smtp-from').value.trim(),
+            from_name: document.getElementById('smtp-from-name').value.trim(),
+        };
+        const pass = document.getElementById('smtp-password').value;
+        if (pass) body.password = pass;
+
+        try {
+            const res  = await authenticatedFetch('/api/config/smtp.php?action=smtp', {
+                method: 'PUT',
+                body: JSON.stringify(body),
+            });
+            const data = await res.json();
+            msg.className   = 'message ' + (res.ok ? 'success' : 'error');
+            msg.textContent = (res.ok ? '✅ ' : '❌ ') + (data.message || (res.ok ? 'Guardado' : 'Error'));
+            msg.style.display = 'block';
+            if (res.ok && pass) {
+                document.getElementById('smtp-password').value = '';
+                document.getElementById('smtp-pass-hint').style.display = 'block';
+            }
+            setTimeout(() => msg.style.display = 'none', 4000);
+        } catch {
+            msg.className = 'message error';
+            msg.textContent = '❌ Error de conexión';
+            msg.style.display = 'block';
+        }
+        btn.disabled = false;
+    });
+
+    // Cargar SMTP al entrar a configuración
+    document.querySelectorAll('.nav-item[data-section]').forEach(item => {
+        item.addEventListener('click', () => {
+            if (item.dataset.section === 'configuracion') loadSmtpConfig();
+        });
+    });
 
     // Mobile sidebar toggle
     const menuToggleAdmin = document.getElementById('menu-toggle-admin');

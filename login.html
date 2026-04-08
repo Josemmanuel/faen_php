@@ -5,208 +5,18 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Ingresar — FAEN</title>
     <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <style>
-        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
-        :root {
-            --bg:      #0f1117;
-            --bg2:     #181c27;
-            --bg3:     #1e2333;
-            --border:  rgba(255,255,255,0.08);
-            --accent:  #4f8ef7;
-            --accent2: #7c5fe6;
-            --text:    #e8eaf0;
-            --muted:   #7a8099;
-            --red:     #ef4444;
-            --green:   #10b981;
-        }
-
-        body {
-            font-family: 'Sora', sans-serif;
-            background: var(--bg);
-            color: var(--text);
-            min-height: 100vh;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 1.5rem;
-            position: relative;
-            overflow: hidden;
-        }
-
-        /* Fondo con gradiente animado */
-        body::before {
-            content: '';
-            position: fixed;
-            inset: 0;
-            background:
-                radial-gradient(ellipse 80% 60% at 20% 10%, rgba(79,142,247,0.12) 0%, transparent 60%),
-                radial-gradient(ellipse 60% 50% at 80% 80%, rgba(124,95,230,0.10) 0%, transparent 60%);
-            pointer-events: none;
-        }
-
-        /* Grid punteado */
-        body::after {
-            content: '';
-            position: fixed;
-            inset: 0;
-            background-image: radial-gradient(circle, rgba(255,255,255,0.04) 1px, transparent 1px);
-            background-size: 32px 32px;
-            pointer-events: none;
-        }
-
-        .card {
-            position: relative;
-            z-index: 1;
-            background: var(--bg2);
-            border: 1px solid var(--border);
-            border-radius: 20px;
-            padding: 2.5rem 2.25rem;
-            width: 100%;
-            max-width: 420px;
-            box-shadow: 0 24px 64px rgba(0,0,0,0.4);
-            animation: slideUp .45s cubic-bezier(.16,1,.3,1) both;
-        }
-
-        @keyframes slideUp {
-            from { opacity: 0; transform: translateY(24px); }
-            to   { opacity: 1; transform: translateY(0); }
-        }
-
-        .logo-wrap {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: .75rem;
-            margin-bottom: 2rem;
-        }
-
-        .logo-wrap img {
-            width: 68px;
-            height: 68px;
-            border-radius: 16px;
-            object-fit: cover;
-            border: 2px solid var(--border);
-        }
-
-        .logo-wrap h1 {
-            font-size: 1.2rem;
-            font-weight: 600;
-            letter-spacing: -.02em;
-        }
-
-        .logo-wrap p {
-            font-size: .82rem;
-            color: var(--muted);
-        }
-
-        .form-group {
-            margin-bottom: 1rem;
-        }
-
-        label {
-            display: block;
-            font-size: .78rem;
-            font-weight: 500;
-            color: var(--muted);
-            margin-bottom: .4rem;
-            text-transform: uppercase;
-            letter-spacing: .06em;
-        }
-
-        input {
-            width: 100%;
-            background: var(--bg3);
-            border: 1px solid var(--border);
-            border-radius: 10px;
-            padding: .75rem 1rem;
-            color: var(--text);
-            font-family: inherit;
-            font-size: .9rem;
-            transition: border-color .2s, box-shadow .2s;
-            outline: none;
-        }
-
-        input:focus {
-            border-color: var(--accent);
-            box-shadow: 0 0 0 3px rgba(79,142,247,0.15);
-        }
-
-        input::placeholder { color: var(--muted); }
-
-        .btn-submit {
-            width: 100%;
-            margin-top: 1.25rem;
-            padding: .85rem;
-            background: linear-gradient(135deg, var(--accent), var(--accent2));
-            color: #fff;
-            border: none;
-            border-radius: 10px;
-            font-family: inherit;
-            font-size: .95rem;
-            font-weight: 600;
-            cursor: pointer;
-            transition: opacity .2s, transform .15s;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: .5rem;
-            letter-spacing: -.01em;
-        }
-
-        .btn-submit:hover:not(:disabled) { opacity: .9; transform: translateY(-1px); }
-        .btn-submit:disabled { opacity: .6; cursor: not-allowed; }
-
-        .spinner {
-            width: 18px; height: 18px;
-            border: 2px solid rgba(255,255,255,0.3);
-            border-top-color: #fff;
-            border-radius: 50%;
-            animation: spin .6s linear infinite;
-        }
-        @keyframes spin { to { transform: rotate(360deg); } }
-
-        .msg {
-            font-size: .82rem;
-            border-radius: 8px;
-            padding: .65rem .9rem;
-            margin-bottom: 1rem;
-            display: none;
-        }
-        .msg.error   { background: rgba(239,68,68,.12);  color: #f87171; border: 1px solid rgba(239,68,68,.2); }
-        .msg.success { background: rgba(16,185,129,.12); color: #34d399; border: 1px solid rgba(16,185,129,.2); }
-
-        .footer-link {
-            text-align: center;
-            margin-top: 1.5rem;
-            font-size: .82rem;
-            color: var(--muted);
-        }
-
-        .footer-link a {
-            color: var(--accent);
-            text-decoration: none;
-            font-weight: 500;
-        }
-        .footer-link a:hover { text-decoration: underline; }
-
-        .divider {
-            height: 1px;
-            background: var(--border);
-            margin: 1.5rem 0;
-        }
-    </style>
+    <link rel="stylesheet" href="css/styles.css">
 </head>
-<body>
-    <div class="card">
-        <div class="logo-wrap">
+<body class="login-page">
+    <div class="login-card">
+        <div class="login-logo-wrap">
             <img src="images/faen.jpg" alt="Logo FAEN">
             <h1>FAEN</h1>
             <p>Ingresá con tu cuenta para continuar</p>
         </div>
 
-        <div id="msg-error"   class="msg error"></div>
-        <div id="msg-success" class="msg success"></div>
+        <div id="msg-error"   class="login-msg error"></div>
+        <div id="msg-success" class="login-msg success"></div>
 
         <form id="login-form">
             <div class="form-group">
@@ -217,14 +27,18 @@
                 <label for="password">Contraseña</label>
                 <input type="password" id="password" placeholder="••••••••" required autocomplete="current-password">
             </div>
-            <button type="submit" id="login-btn" class="btn-submit">
+            <button type="submit" id="login-btn" class="login-btn-submit">
                 Ingresar
             </button>
         </form>
 
-        <div class="divider"></div>
+        <a href="forgot-password.html" class="login-back-link" style="margin-top:.8rem;">
+            ¿Olvidaste tu contraseña?
+        </a>
 
-        <div class="footer-link">
+        <div class="login-divider"></div>
+
+        <div class="login-footer-link">
             ¿Sos estudiante y no tenés cuenta?
             <a href="/registro.html">Registrate acá</a>
         </div>
@@ -239,21 +53,13 @@
                 return;
             }
 
-            const form    = document.getElementById('login-form');
-            const btn     = document.getElementById('login-btn');
-            const errEl   = document.getElementById('msg-error');
-            const succEl  = document.getElementById('msg-success');
+            const form  = document.getElementById('login-form');
+            const btn   = document.getElementById('login-btn');
+            const errEl = document.getElementById('msg-error');
+            const succEl= document.getElementById('msg-success');
 
-            function showError(msg) {
-                errEl.textContent  = msg;
-                errEl.style.display  = 'block';
-                succEl.style.display = 'none';
-            }
-            function showSuccess(msg) {
-                succEl.textContent = msg;
-                succEl.style.display  = 'block';
-                errEl.style.display   = 'none';
-            }
+            function showError(msg)   { errEl.textContent  = msg; errEl.style.display  = 'block'; succEl.style.display = 'none'; }
+            function showSuccess(msg) { succEl.textContent = msg; succEl.style.display = 'block'; errEl.style.display  = 'none'; }
 
             form.addEventListener('submit', async function (e) {
                 e.preventDefault();
@@ -261,8 +67,8 @@
                 const password = document.getElementById('password').value.trim();
                 if (!username || !password) { showError('Completá todos los campos'); return; }
 
-                btn.disabled = true;
-                btn.innerHTML = '<div class="spinner"></div> Ingresando...';
+                btn.disabled  = true;
+                btn.innerHTML = '<div class="login-spinner"></div> Ingresando...';
                 errEl.style.display = succEl.style.display = 'none';
 
                 try {
@@ -274,7 +80,7 @@
                     }, 600);
                 } catch (err) {
                     showError(err.message || 'Credenciales incorrectas');
-                    btn.disabled = false;
+                    btn.disabled  = false;
                     btn.innerHTML = 'Ingresar';
                 }
             });
